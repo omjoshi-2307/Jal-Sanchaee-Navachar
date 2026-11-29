@@ -34,3 +34,6 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(119,216,228,.13),transpare
 @media(max-width:760px){.water-insights-grid{grid-template-columns:1fr}.global-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.footer-brand-block,.footer-source-block{grid-column:1/-1}.water-hero-art{right:-28px;opacity:.34}.water-hero-copy{position:relative;z-index:3}.global-footer-bottom{align-items:flex-start;flex-direction:column}}
 @media(max-width:480px){.rainfall-bars{gap:7px}.rainfall-track{height:60px}.rainfall-amount,.rainfall-label{font-size:.57rem}.global-footer-main{gap:20px}.footer-link-group a{font-size:.66rem}}
 @media(prefers-reduced-motion:reduce){.water-hero-art svg{animation:none}}
+
+/* Keep the water illustration floating independently of the hero copy. */
+.dashboard-hero>.water-hero-art{position:absolute;}
