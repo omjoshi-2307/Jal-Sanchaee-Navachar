@@ -26,7 +26,7 @@ const FeatureCard = ({ icon: Icon, title, description, onClick, label }) => (
 );
 
 const Dashboard = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [weather, setWeather] = useState(null);
   const [loadingWeather, setLoadingWeather] = useState(true);
   const [weatherError, setWeatherError] = useState('');
@@ -77,7 +77,7 @@ const Dashboard = () => {
     <div className="app-layout">
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
       <main className="app-main" style={{ marginLeft: isSidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
-        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
+        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} isMenuOpen={isSidebarOpen} />
         <div className="dashboard-content">
           <div className="page-heading">
             <div><span className="eyebrow">FIELD OVERVIEW</span><h1>Good day, farmer.</h1><p>Your field conditions, weather outlook and water planning — all in one place.</p></div>
