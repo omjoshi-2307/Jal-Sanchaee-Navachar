@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
 import { weatherService } from '../../services/weatherService';
 import { Droplets, Wind, Thermometer, CloudRain, ArrowUpRight, CalendarDays, Sprout, ArrowRight, Loader2, AlertCircle, Leaf, RefreshCw } from 'lucide-react';
@@ -26,7 +25,6 @@ const FeatureCard = ({ icon: Icon, title, description, onClick, label }) => (
 );
 
 const Dashboard = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [weather, setWeather] = useState(null);
   const [loadingWeather, setLoadingWeather] = useState(true);
   const [weatherError, setWeatherError] = useState('');
@@ -75,9 +73,8 @@ const Dashboard = () => {
 
   return (
     <div className="app-layout">
-      <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
-      <main className="app-main" style={{ marginLeft: isSidebarOpen ? '292px' : '0', transition: 'var(--transition)' }}>
-        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} isMenuOpen={isSidebarOpen} />
+      <main className="app-main">
+        <Header />
         <div className="dashboard-content">
           <div className="page-heading">
             <div><span className="eyebrow">FIELD OVERVIEW</span><h1>Good day, farmer.</h1><p>Your field conditions, weather outlook and water planning — all in one place.</p></div>
