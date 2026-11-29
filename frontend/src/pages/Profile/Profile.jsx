@@ -4,7 +4,6 @@ import Header from '../../components/Header';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { toast } from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
   User, 
   Mail, 
