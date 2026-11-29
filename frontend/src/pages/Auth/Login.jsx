@@ -51,11 +51,13 @@ const Login = () => {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="input-group">
-            <label className="input-label">Email Address</label>
+            <label className="input-label" htmlFor="login-email">Email Address</label>
             <div className="input-wrapper">
               <Mail className="input-icon" size={18} />
               <input
+                id="login-email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -66,11 +68,13 @@ const Login = () => {
           </div>
 
           <div className="input-group">
-            <label className="input-label">Password</label>
+            <label className="input-label" htmlFor="login-password">Password</label>
             <div className="input-wrapper">
               <Lock className="input-icon" size={18} />
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
