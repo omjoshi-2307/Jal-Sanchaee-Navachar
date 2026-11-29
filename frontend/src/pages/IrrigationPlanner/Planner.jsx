@@ -12,7 +12,6 @@ import {
   MapPin, 
   CloudSun, 
   Layers, 
-  Clock, 
   Waves, 
   ChevronRight, 
   Loader2,
