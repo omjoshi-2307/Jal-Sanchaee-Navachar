@@ -146,7 +146,7 @@ const Profile = () => {
       
       <main style={{ 
         flex: 1, 
-        marginLeft: isSidebarOpen ? '280px' : '0',
+        marginLeft: isSidebarOpen ? '264px' : '0',
         transition: 'var(--transition)',
         minHeight: '100vh',
         width: '100%'
