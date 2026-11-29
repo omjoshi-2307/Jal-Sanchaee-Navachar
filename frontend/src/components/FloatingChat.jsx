@@ -43,7 +43,7 @@ const FloatingChat = () => {
   };
 
   return (
-    <div style={{ position: 'fixed', bottom: '30px', right: '30px', zIndex: 1000 }}>
+    <div style={{ position: 'fixed', bottom: 'max(12px, env(safe-area-inset-bottom))', right: 'max(12px, env(safe-area-inset-right))', zIndex: 1000, maxWidth: 'calc(100vw - 24px)' }}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -51,9 +51,13 @@ const FloatingChat = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className="glass-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="JalSanchaee demo assistant"
             style={{ 
-              width: '400px', 
-              height: '600px', 
+              width: 'min(400px, calc(100vw - 24px))', 
+              height: 'min(600px, calc(100vh - 112px))', 
+              maxHeight: 'calc(100dvh - 112px)', 
               marginBottom: '20px', 
               display: 'flex', 
               flexDirection: 'column',
@@ -89,6 +93,8 @@ const FloatingChat = () => {
                 </div>
               </div>
               <button 
+                type="button"
+                aria-label="Close demo assistant"
                 onClick={() => setIsOpen(false)} 
                 style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', padding: '6px', borderRadius: '8px', cursor: 'pointer' }}
                 whileHover={{ background: 'rgba(255,255,255,0.25)' }}
@@ -177,6 +183,9 @@ const FloatingChat = () => {
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
+        type="button"
+        aria-label={isOpen ? 'Close demo assistant' : 'Open demo assistant'}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         style={{ 
           width: '60px', 
