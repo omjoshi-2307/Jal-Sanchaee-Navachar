@@ -76,7 +76,7 @@ const Dashboard = () => {
   return (
     <div className="app-layout">
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
-      <main className="app-main" style={{ marginLeft: isSidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
+      <main className="app-main" style={{ marginLeft: isSidebarOpen ? '292px' : '0', transition: 'var(--transition)' }}>
         <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} isMenuOpen={isSidebarOpen} />
         <div className="dashboard-content">
           <div className="page-heading">
