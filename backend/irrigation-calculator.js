@@ -4,7 +4,7 @@ export class IrrigationInputError extends Error {
     this.name = 'IrrigationInputError';
   }
 }
-const normalizeToken = (value) => String(value).trim().toLowerCase().replace(/[\\s_-]+/g, '');
+const normalizeToken = (value) => String(value).trim().toLowerCase().replace(/[\s_-]+/g, '');
 const AREA_TO_ACRES = {
   acre: 1,
   acres: 1,
