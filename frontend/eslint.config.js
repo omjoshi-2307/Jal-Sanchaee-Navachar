@@ -16,7 +16,7 @@ const jsxUsagePlugin = {
             let name = node.name;
             while (name.type === "JSXMemberExpression") name = name.object;
             if (name.type === "JSXIdentifier") {
-              context.markVariableAsUsed(name.name, node);
+              context.sourceCode.markVariableAsUsed(name.name, node);
             }
           },
         };
