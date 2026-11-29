@@ -8,8 +8,8 @@ import Header from '../components/Header';
 import { toast } from 'react-hot-toast';
 import {
   Activity, Bell, CalendarClock, Check, CheckCheck, ChevronRight, CircleHelp,
-  Clock3, Droplets, FileText, Filter, Leaf, Loader2, Mail, Plus, Search,
-  Settings, ShieldCheck, Sprout, Trash2, Waves, X
+  Clock3, Droplets, Leaf, Loader2, Mail, Plus, Search, Settings, ShieldCheck,
+  Sprout, Trash2
 } from 'lucide-react';
 
 const STORAGE = {
@@ -28,7 +28,14 @@ const writeStorage = (key, value) => {
 const dateLabel = value => {
   if (!value) return 'Date unavailable';
   const date = value?.toDate ? value.toDate() : value?.seconds ? new Date(value.seconds * 1000) : new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+  const prefs = readStorage(STORAGE.preferences, {});
+  return prefs.dateFormat === 'iso' ? date.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : date.toLocaleString();
+};
+const formatWater = value => {
+  const amount = Number(value || 0);
+  const prefs = readStorage(STORAGE.preferences, {});
+  return prefs.units === 'cubic-metres' ? (amount / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' m³' : amount.toLocaleString() + ' L';
 };
 const pageMeta = {
   history: { eyebrow: 'YOUR FARM RECORDS', title: 'Activity history', description: 'Review irrigation estimates saved to your account.' },
@@ -92,7 +99,7 @@ function HistoryPage() {
         const summary = record.summary || record;
         const form = record.formData || {};
         const periods = Array.isArray(record.schedule) ? record.schedule.length : 0;
-        return <article className="history-record" key={record.id}><div className="history-record-icon"><Droplets size={20}/></div><div className="history-record-main"><div className="history-record-title"><strong>{summary.cropName || form.cropName || 'Irrigation estimate'}</strong><span>{dateLabel(record.createdAt)}</span></div><p>{form.area || '—'} {form.unit || 'acres'} · {form.season || 'Season not recorded'} · {form.soilType || 'Soil not recorded'}</p><small>{periods ? periods + ' planning periods' : 'Saved estimate'}</small></div><strong className="history-volume">{Number(summary.totalMonthlyWater || 0).toLocaleString()} L</strong></article>;
+        return <article className="history-record" key={record.id}><div className="history-record-icon"><Droplets size={20}/></div><div className="history-record-main"><div className="history-record-title"><strong>{summary.cropName || form.cropName || 'Irrigation estimate'}</strong><span>{dateLabel(record.createdAt)}</span></div><p>{form.area || '—'} {form.unit || 'acres'} · {form.season || 'Season not recorded'} · {form.soilType || 'Soil not recorded'}</p><small>{periods ? periods + ' planning periods' : 'Saved estimate'}</small></div><strong className="history-volume">{formatWater(summary.totalMonthlyWater)}</strong></article>;
       })}</div>}
   </section>;
 }
@@ -111,7 +118,7 @@ function NotificationsPage() {
     return () => { active = false; };
   }, [user]);
   const items = [
-    ...records.map(item => ({ id: 'schedule-' + item.id, title: 'Irrigation estimate saved', detail: (item.summary?.cropName || item.formData?.cropName || 'Your crop') + ' · ' + Number(item.summary?.totalMonthlyWater || 0).toLocaleString() + ' L', date: item.createdAt, kind: 'schedule' })),
+    ...records.map(item => ({ id: 'schedule-' + item.id, title: 'Irrigation estimate saved', detail: (item.summary?.cropName || item.formData?.cropName || 'Your crop') + ' · ' + formatWater(item.summary?.totalMonthlyWater), date: item.createdAt, kind: 'schedule' })),
     ...reminders.map(item => ({ id: 'reminder-' + item.id, title: item.title, detail: 'Your local field reminder', date: item.createdAt, kind: 'reminder' })),
   ].sort((a,b) => new Date(b.date?.toDate ? b.date.toDate() : b.date || 0) - new Date(a.date?.toDate ? a.date.toDate() : a.date || 0));
   const markAll = () => { const next = items.map(item => item.id); setReadIds(next); writeStorage(STORAGE.readNotifications, next); };
@@ -191,6 +198,7 @@ function AnalysisPage() {
   const [stage, setStage] = useState('Vegetative');
   const [symptoms, setSymptoms] = useState([]);
   const [notes, setNotes] = useState('');
+  const [savedLogs, setSavedLogs] = useState(() => readStorage('jal-sanchaee-crop-observations-v1', []));
   const symptomOptions = ['Yellowing leaves','Wilting','Leaf spots','Slow growth','Dry soil','Waterlogged soil'];
   const toggle = value => setSymptoms(old => old.includes(value) ? old.filter(item => item !== value) : [...old, value]);
   const guidance = useMemo(() => {
@@ -204,13 +212,20 @@ function AnalysisPage() {
     if (!tips.length) tips.push('Record regular observations and compare them over time. Select any visible symptoms to receive more focused field-check suggestions.');
     return tips;
   }, [symptoms]);
+  const saveObservation = () => {
+    const entry = { id: crypto.randomUUID(), crop, stage, symptoms, notes: notes.trim(), createdAt: new Date().toISOString() };
+    const next = [entry, ...savedLogs].slice(0, 50);
+    setSavedLogs(next); writeStorage('jal-sanchaee-crop-observations-v1', next); setNotes(''); toast.success('Field observation saved in this browser.');
+  };
   return <div className="workspace-stack">
     <section className="workspace-panel workspace-form">
       <div className="workspace-section-heading"><Sprout size={20}/><div><h2>Field observation log</h2><p>Use this checklist to organize observations. It is not an AI diagnosis or disease detector.</p></div></div>
       <div className="workspace-form-grid"><label className="workspace-field"><span>Crop</span><select value={crop} onChange={e => setCrop(e.target.value)}>{['Wheat','Rice','Cotton','Soybean','Sugarcane','Other'].map(x => <option key={x}>{x}</option>)}</select></label><label className="workspace-field"><span>Growth stage</span><select value={stage} onChange={e => setStage(e.target.value)}>{['Germination','Seedling','Vegetative','Flowering','Fruiting','Maturity'].map(x => <option key={x}>{x}</option>)}</select></label></div>
       <div className="workspace-field"><span>What are you observing?</span><div className="symptom-grid">{symptomOptions.map(item => <label key={item} className={'symptom-option ' + (symptoms.includes(item) ? 'selected' : '')}><input type="checkbox" checked={symptoms.includes(item)} onChange={() => toggle(item)}/>{item}</label>)}</div></div>
       <label className="workspace-field"><span>Additional notes (optional)</span><textarea rows="3" maxLength="500" value={notes} onChange={e => setNotes(e.target.value)} placeholder="When did you first notice this? Which part of the field is affected?"/></label>
+      <div className="workspace-actions"><button className="workspace-primary" type="button" onClick={saveObservation}><Plus size={17}/> Save observation</button></div>
     </section>
+    {savedLogs.length > 0 && <section className="workspace-panel"><div className="workspace-section-heading"><Activity size={20}/><div><h2>Saved field observations</h2><p>{savedLogs.length} saved in this browser</p></div></div><div className="reminder-list">{savedLogs.map(item => <article className="reminder-row" key={item.id}><div><strong>{item.crop} · {item.stage}</strong><small>{item.symptoms.join(', ') || 'No symptoms selected'} · {dateLabel(item.createdAt)}</small>{item.notes && <small>{item.notes}</small>}</div><button aria-label="Delete observation" onClick={() => { const next = savedLogs.filter(log => log.id !== item.id); setSavedLogs(next); writeStorage('jal-sanchaee-crop-observations-v1', next); }}><Trash2 size={16}/></button></article>)}</div></section>}
     <section className="workspace-panel analysis-guidance"><div className="workspace-section-heading"><Leaf size={20}/><div><h2>Field-check suggestions</h2><p>{crop} · {stage} stage · based only on your selected observations</p></div></div><ul>{guidance.map(item => <li key={item}>{item}</li>)}</ul><p className="workspace-footnote">These are general observation prompts, not a diagnosis or treatment recommendation. For persistent or spreading crop problems, consult a qualified local agricultural extension professional.</p></section>
   </div>;
 }
@@ -243,6 +258,5 @@ function SupportPage() {
 }
 
 export default function WorkspacePage({ type = 'history' }) {
-  const Page = ({ history: History, notifications: Notifications, settings: SettingsPage, automation: Automation, analysis: Analysis, support: Support }[type]) || HistoryPage;
   return <PageShell type={type}>{type === 'history' ? <HistoryPage/> : type === 'notifications' ? <NotificationsPage/> : type === 'settings' ? <SettingsPage/> : type === 'automation' ? <AutomationPage/> : type === 'analysis' ? <AnalysisPage/> : <SupportPage/>}</PageShell>;
 }

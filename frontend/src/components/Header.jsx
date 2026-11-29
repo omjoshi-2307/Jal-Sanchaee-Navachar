@@ -4,11 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, UserRound, Search, Menu, Settings, LogOut, UserCircle, CheckCircle2, Clock, ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const INITIAL_NOTIFICATIONS = [
-  { id: 1, icon: CheckCircle2, tone: 'success', title: 'Irrigation update', time: 'Recently', desc: 'Your latest irrigation estimate is ready.', isRead: false },
-  { id: 2, icon: Bell, tone: 'info', title: 'Weather information', time: 'Today', desc: 'Review the local forecast before watering.', isRead: false },
-  { id: 3, icon: Clock, tone: 'warning', title: 'Farm check-in', time: 'This week', desc: 'Remember to review field conditions.', isRead: true }
-];
+const INITIAL_NOTIFICATIONS = [];
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
@@ -47,6 +43,7 @@ const Header = ({ onMenuClick }) => {
         {activeDropdown === 'notifications' && (
           <motion.section className="topbar-popover notifications-popover" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} aria-label="Notifications">
             <div className="popover-heading"><div><strong>Notifications</strong><small>{unreadCount ? unreadCount + ' unread updates' : 'You are all caught up'}</small></div><button onClick={markAllRead}>Mark all read</button></div>
+            {notifications.length === 0 && <div className="notification-empty">No demo alerts are shown. Saved schedules and browser reminders appear in the notification centre.</div>}
             {notifications.map(item => {
               const Icon = item.icon;
               return <button className={'notification-item ' + (item.isRead ? 'is-read' : '')} key={item.id} onClick={() => go('/notifications')}>
