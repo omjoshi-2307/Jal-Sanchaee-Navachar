@@ -19,6 +19,22 @@ import {
   Shield
 } from 'lucide-react';
 
+const formatJoinedDate = value => {
+  if (!value) return 'N/A';
+  const date = typeof value.toDate === 'function'
+    ? value.toDate()
+    : value.seconds
+      ? new Date(value.seconds * 1000)
+      : new Date(value);
+  return Number.isNaN(date.getTime()) ? 'N/A' : date.toLocaleDateString();
+};
+
+const getRoleLabel = role => {
+  if (role === 'admin' || role === 'platform_admin') return 'Administrator';
+  if (role === 'community_coordinator') return 'Coordinator';
+  return 'Member';
+};
+
 const Profile = () => {
   const { user } = useAuth();
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -49,6 +65,7 @@ const Profile = () => {
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
           );
+          if (!response.ok) throw new Error('Location lookup failed.');
           const data = await response.json();
           
           const areaName = data.address.city || 
@@ -173,8 +190,8 @@ const Profile = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                   <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', marginBottom: '6px' }}>{profileData.fullName}</h2>
                   <div style={{ display: 'flex', gap: '20px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Shield size={16} /> {profileData.role === 'user' ? 'Member' : 'Administrator'}</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={16} /> Joined {profileData.createdAt ? new Date(profileData.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Shield size={16} /> {getRoleLabel(profileData.role)}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Calendar size={16} /> Joined {formatJoinedDate(profileData.createdAt)}</span>
                   </div>
                 </div>
               </div>
