@@ -496,3 +496,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .schedule-grid { grid-template-columns:1fr; }
   .source-grid { grid-template-columns:1fr 1fr; }
 }
+
+.app-topbar { position:sticky; top:0; z-index:30; }
+.sidebar-overlay { display:none; }
+.empty-state-page { min-height:calc(100vh - 72px); display:grid; place-items:center; text-align:center; }
+.empty-back { margin-top:22px; }
+.profile-page { max-width:1040px; }
+@media (max-width:900px) { .sidebar-overlay { display:block; } }
