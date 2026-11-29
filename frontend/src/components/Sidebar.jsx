@@ -30,7 +30,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
   return (
     <>
       {isOpen && <button type="button" aria-label="Close navigation overlay" onClick={onToggle} className="sidebar-overlay" />}
-      <aside id="app-navigation" className="app-sidebar" role="dialog" aria-modal="true" aria-label="Main navigation" aria-hidden={!isOpen} inert={!isOpen} style={{ position: 'fixed', inset: '14px auto 14px 14px', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))', transition: 'transform var(--transition)' }}>
+      <aside id="app-navigation" className="app-sidebar" aria-label="Main navigation" aria-hidden={!isOpen} inert={!isOpen} style={{ position: 'fixed', inset: '14px auto 14px 14px', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))', transition: 'transform var(--transition)' }}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Droplets size={21} strokeWidth={2.4} /></div>
           <div><div className="brand-name">JalSanchaee</div><div className="brand-caption">Water intelligence</div></div>
