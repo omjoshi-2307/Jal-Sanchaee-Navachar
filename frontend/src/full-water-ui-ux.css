@@ -405,3 +405,44 @@ body{overflow-x:hidden}
   .glass-nav-heading>div>strong{font-size:1rem!important}
   .glass-nav-status{font-size:.58rem!important;padding:6px 8px!important}
 }
+
+/* Final glass menu refinement: compact, polished, and intentionally non-scrollable. */
+.glass-header-navigation{
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:unset!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+.glass-header-navigation::-webkit-scrollbar{display:none!important}
+.glass-nav-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+.glass-nav-group{gap:5px!important}
+.glass-nav-link{min-height:50px!important;padding:7px 9px!important;gap:9px!important}
+.glass-nav-icon{width:31px!important;height:31px!important;flex-basis:31px!important}
+.glass-nav-copy small{font-size:.56rem!important}
+.glass-nav-footer{margin-top:12px!important;padding-top:10px!important}
+@media(max-width:760px){
+  .glass-header-navigation{
+    width:min(620px,calc(100vw - 20px))!important;
+    padding:14px!important;
+    border-radius:18px!important;
+  }
+  .glass-nav-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .glass-nav-link{min-height:43px!important;padding:6px 7px!important;gap:7px!important}
+  .glass-nav-icon{width:28px!important;height:28px!important;flex-basis:28px!important}
+  .glass-nav-copy strong{font-size:.65rem!important}
+  .glass-nav-copy small{display:none!important}
+  .glass-nav-arrow{width:12px!important}
+  .glass-nav-heading{padding-bottom:11px!important;margin-bottom:11px!important}
+  .glass-nav-heading>div>strong{font-size:1rem!important}
+  .glass-nav-footer{font-size:.59rem!important}
+}
+@media(max-width:390px){
+  .glass-header-navigation{padding:11px!important}
+  .glass-nav-columns{gap:7px!important}
+  .glass-nav-link{min-height:40px!important;padding:5px 6px!important;gap:6px!important}
+  .glass-nav-copy strong{font-size:.61rem!important}
+  .glass-nav-icon{width:25px!important;height:25px!important;flex-basis:25px!important}
+  .glass-nav-arrow{display:none!important}
+  .glass-nav-status{display:none!important}
+}
