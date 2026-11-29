@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\\/$/, '');
+const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 export const irrigationService = {
   generateSchedule: async (user, formData) => {
@@ -11,9 +11,9 @@ export const irrigationService = {
     try {
       const idToken = await user.getIdToken();
       const response = await axios.post(
-        `${API_URL}/generate-schedule`,
+        \`${API_URL}/generate-schedule\`,
         { formData },
-        { headers: { Authorization: `Bearer ${idToken}` } },
+        { headers: { Authorization: \`Bearer \${idToken}\` } },
       );
       return response.data.schedule;
     } catch (error) {
