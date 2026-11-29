@@ -1,0 +1,142 @@
+/* Jal Sanchaee — restored premium blue water identity */
+:root{
+  color-scheme:light;
+  --primary:#07516d;--primary-hover:#063b57;--secondary:#16869a;--accent:#8de5df;
+  --light-accent:#dff5f3;--bg-main:#f1f8fb;--text-main:#103448;--text-muted:#668391;
+  --line:#dcebf1;--surface:#fff;--surface-soft:#f5fbfc;--focus:rgba(35,160,177,.35);
+  --font-main:'DM Sans',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-display:'Manrope','DM Sans',ui-sans-serif,system-ui,sans-serif;
+}
+html{min-width:320px;scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-height:100vh;color:#103448;background:
+ radial-gradient(ellipse at 8% 0%,rgba(119,216,228,.15),transparent 34rem),
+ radial-gradient(ellipse at 95% 24%,rgba(111,191,213,.12),transparent 30rem),
+ linear-gradient(145deg,#f4fbfc 0%,#edf6f8 52%,#f7fbfa 100%);
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{opacity:.13;background-image:radial-gradient(rgba(10,91,111,.2) .55px,transparent .55px);background-size:23px 23px}
+::selection{background:#bcefed;color:#073b57}
+:focus-visible{outline:3px solid rgba(35,160,177,.35)!important;outline-offset:3px}
+.app-layout{min-height:100vh}
+.app-main{width:100%;min-height:0;margin-left:0!important;transition:none!important}
+/* Compact, static header: never consumes viewport space while scrolling. */
+.app-topbar{
+ position:relative!important;top:auto!important;z-index:30;min-height:60px!important;
+ margin:10px clamp(12px,2.2vw,30px) 0!important;padding:0 clamp(12px,1.8vw,22px)!important;
+ border:1px solid rgba(185,220,226,.62)!important;border-radius:15px!important;
+ background:rgba(250,254,255,.88)!important;backdrop-filter:blur(18px) saturate(145%);
+ -webkit-backdrop-filter:blur(18px) saturate(145%);
+ box-shadow:0 7px 22px rgba(7,59,87,.055)!important
+}
+.topbar-left,.topbar-actions{gap:10px!important}
+.menu-button{display:grid!important;width:36px!important;height:36px!important;flex:0 0 36px!important;border:1px solid #dcebf1!important;border-radius:10px!important;background:#f6fbfc!important;color:#075b78!important}
+.menu-button:hover,.icon-button:hover,.profile-trigger:hover{background:#eaf7fa!important;border-color:#b8e0e5!important;color:#075b78!important}
+.topbar-context{gap:2px!important}
+.topbar-eyebrow{color:#6b98a4!important;font-size:.55rem!important;letter-spacing:.14em!important}
+.topbar-title{color:#0a344a!important;font-size:.78rem!important}
+.topbar-search{height:36px!important;margin-left:8px!important;border:1px solid #dcebf1!important;border-radius:10px!important;background:#f7fbfc!important}
+.topbar-search input{font-size:.74rem!important}
+.icon-button,.profile-trigger{border:1px solid #dcebf1!important;border-radius:10px!important;background:#f7fbfc!important;color:#426a7b!important}
+.avatar{background:#dff3f2!important;color:#075b78!important}
+.topbar-popover{border:1px solid #dcebf1!important;border-radius:15px!important;background:rgba(250,254,255,.97)!important;box-shadow:0 20px 50px rgba(7,59,87,.14)!important}
+.search-result:hover{background:#eef8fa!important}
+/* Restore ocean / aqua palette across every route and shared component. */
+.page-heading h1,.dashboard-heading h1{color:#0b344a!important}
+.page-heading p,.dashboard-heading p{color:#668391!important}
+.eyebrow,.section-overline{color:#4b929d!important}
+.section-title{color:#0b3a51!important}
+.dashboard-hero,.water-hero{
+ background:radial-gradient(ellipse at 78% 18%,rgba(105,225,217,.25),transparent 34%),
+ linear-gradient(118deg,#062f49 0%,#07516c 58%,#087b88 100%)!important;
+ border:1px solid rgba(175,241,239,.35)!important;
+ box-shadow:0 22px 48px rgba(5,62,86,.15)!important
+}
+.water-hero-copy h2{color:#fff!important;font:800 clamp(2rem,4vw,3.25rem)/1.04 var(--font-display)!important;letter-spacing:-.06em!important}
+.water-hero-copy p{max-width:530px;color:rgba(226,248,248,.8)!important;line-height:1.75!important}
+.hero-kicker{color:#a6f0e9!important}
+.water-hero .hero-action,.hero-action{border:1px solid rgba(255,255,255,.5)!important;border-radius:12px!important;background:linear-gradient(110deg,#baf6ed,#e1fff4)!important;color:#063d56!important;box-shadow:0 10px 24px rgba(0,20,35,.14)!important}
+.water-hero .hero-action:hover,.hero-action:hover{background:#fff!important;transform:translateY(-2px)}
+.stat-card,.content-panel,.feature-card,.planner-form,.workspace-panel,.profile-card,.schedule-container,.empty-state-card,.rainfall-panel,.field-check-panel{
+ border-color:#dcebf1!important;border-radius:18px!important;background:rgba(255,255,255,.88)!important;
+ box-shadow:0 10px 30px rgba(7,59,87,.055)!important
+}
+.stat-card:hover,.feature-card:hover{border-color:#8fd8dc!important;box-shadow:0 16px 34px rgba(7,91,120,.1)!important}
+.stat-value{color:#103b52!important}.stat-label,.stat-unit{color:#718d9a!important}
+.stat-icon,.insight-icon,.feature-icon,.step-number,.week-icon,.note-icon,.profile-avatar{background:#e0f4f2!important;color:#147c88!important}
+.forecast-tabs{background:#eaf4f7!important}.forecast-tabs button.active{background:#fff!important;color:#075b78!important}
+.insight-panel{background:linear-gradient(145deg,#e4f5f3,#eaf5fb)!important}
+.feature-copy h3,.panel-heading h2{color:#12394d!important}
+.btn-secondary,.workspace-quiet-button{border-color:#d6e7ee!important;color:#21647a!important;background:#fff!important}
+.btn-secondary:hover,.workspace-quiet-button:hover{border-color:#9fd6dc!important;background:#f0fbfb!important}
+.planner-intro{border-color:#cde9e9!important;background:#e9f7f7!important}
+.planner-intro-icon{background:#d6f1ef!important;color:#117c86!important}
+.source-option.selected{border-color:#70c6cb!important;background:#e5f7f5!important;color:#075b78!important}
+.auth-input,.glass-input,.workspace-field select,.workspace-field input,.workspace-search input,.workspace-field textarea{
+ border-color:#d8e8ee!important;background:#f8fcfd!important;color:#12394d!important
+}
+.auth-input:focus,.glass-input:focus,.workspace-field select:focus,.workspace-field input:focus,.workspace-field textarea:focus{
+ border-color:#63bdc9!important;box-shadow:0 0 0 3px rgba(65,177,190,.14)!important
+}
+.submit-btn,.workspace-primary{background:linear-gradient(105deg,#07506d,#087d8b)!important;box-shadow:0 8px 18px rgba(7,80,109,.15)!important}
+.submit-btn:hover,.workspace-primary:hover{background:linear-gradient(105deg,#063d59,#066a7b)!important}
+.total-water-card{background:linear-gradient(110deg,#06364f,#075d78 70%,#087c8a)!important}
+.total-water-icon{background:rgba(143,239,231,.17)!important;color:#a9f1e8!important}
+.weather-notice,.estimate-note{border-color:#cce8eb!important;background:#eef9fa!important;color:#236a78!important}
+.status-pill,.coming-soon{border-color:#cce9e7!important;background:#e9f8f5!important;color:#267c78!important}
+.rainfall-track{background:#f0f7fa!important}.rainfall-track span{background:linear-gradient(180deg,#65d5d2,#1688ae)!important}
+.field-check-item.is-checked{border-color:#b8e5df!important;background:#f0fbf8!important}
+.auth-container{background:linear-gradient(140deg,#052f49,#075d78 70%,#07828d)!important}
+.auth-link{color:#08788a!important}
+/* Footer is a normal full-width document section, never offset beneath the drawer. */
+.global-footer{
+ position:relative!important;display:block!important;width:100%!important;max-width:none!important;
+ margin:28px 0 0!important;padding:30px clamp(16px,3vw,44px) 16px!important;
+ border-top:1px solid #dcebf1!important;background:linear-gradient(180deg,rgba(248,252,254,.96),rgba(232,245,249,.98))!important;
+ color:#557482!important;clear:both
+}
+.global-footer-main{display:grid!important;width:min(100%,1500px)!important;max-width:1500px!important;
+ grid-template-columns:1.35fr .75fr .75fr 1.2fr!important;gap:clamp(18px,3vw,36px)!important;
+ margin:0 auto!important;padding:0 0 24px!important}
+.footer-brand{color:#073b57!important}.footer-brand-mark{background:linear-gradient(145deg,#b7f3e8,#65d6dc)!important;color:#07516b!important}
+.footer-brand-block p,.footer-source-block p{color:#718b97!important}
+.footer-motto,.footer-source-block a{color:#087d8b!important}
+.footer-link-group strong,.footer-source-block>strong{color:#17485d!important}
+.footer-link-group a,.footer-source-block a{color:#718b97!important}
+.footer-link-group a:hover,.footer-source-block a:hover{color:#087d8b!important}
+.global-footer-bottom{border-top:1px solid #dcebf1!important;color:#91a5ae!important}
+.footer-bottom-note{color:#4f9298!important}
+@media(max-width:900px){
+ .app-topbar{margin:8px 12px 0!important;min-height:56px!important}
+ .topbar-context{display:none!important}
+ .topbar-left{gap:8px!important;min-width:0}
+ .header-search-wrap{min-width:0;flex:1}
+ .topbar-search{width:min(100%,320px)!important}
+ .global-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .footer-brand-block,.footer-source-block{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .app-topbar{margin:7px 9px 0!important;min-height:54px!important;padding:0 9px!important;border-radius:13px!important}
+ .topbar-search{width:100%!important;min-width:0!important;margin-left:0!important}
+ .topbar-search kbd{display:none!important}
+ .profile-trigger{padding:5px!important}
+ .profile-trigger-copy,.profile-trigger>svg{display:none!important}
+ .dashboard-content,.page-content{width:calc(100% - 28px)!important;padding:22px 0 42px!important}
+ .dashboard-hero{min-height:230px!important;padding:24px 20px!important;border-radius:19px!important}
+ .water-hero-art{right:-24px!important;opacity:.3!important}
+ .water-hero-copy{position:relative;z-index:3}
+ .water-hero-copy h2{max-width:100%;font-size:clamp(1.9rem,8vw,2.5rem)!important}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .feature-grid,.content-grid,.water-insights-grid{grid-template-columns:1fr!important}
+ .global-footer{padding:25px 16px 14px!important}
+ .global-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important}
+ .footer-brand-block,.footer-source-block{grid-column:1/-1}
+ .global-footer-bottom{align-items:flex-start!important;flex-direction:column!important;gap:8px!important}
+}
+@media(max-width:380px){
+ .topbar-actions{gap:5px!important}.notification-trigger{width:36px!important;height:36px!important}
+ .global-footer-main{grid-template-columns:1fr!important}
+ .footer-link-group,.footer-brand-block,.footer-source-block{grid-column:1!important}
+ .stat-grid{grid-template-columns:1fr!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .water-hero-art svg{animation:none!important}
+}
