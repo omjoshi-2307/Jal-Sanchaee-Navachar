@@ -52,7 +52,7 @@ const Signup = () => {
           setLocating(false);
         }
       },
-      (error) => {
+      () => {
         toast.error('Location access denied');
         setLocating(false);
       }
