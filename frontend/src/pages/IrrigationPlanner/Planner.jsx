@@ -59,7 +59,7 @@ const Planner = () => {
     setLoading(true);
     try {
       // 1. Fetch backend schedule
-      const result = await irrigationService.generateSchedule(user.uid, formData);
+      const result = await irrigationService.generateSchedule(user, formData);
       
       // 2. Fetch weather forecast for adjustments
       const { lat, lon } = await weatherService.getLocation();
