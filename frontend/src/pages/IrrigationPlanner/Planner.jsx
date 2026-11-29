@@ -11,7 +11,7 @@ import { Sprout, MapPin, CloudSun, Layers, Waves, ChevronRight, Loader2, CheckCi
 
 const Planner = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 900);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
   const [loading, setLoading] = useState(false);
   const [schedule, setSchedule] = useState(null);
   const [formData, setFormData] = useState({ area: '', unit: 'acres', cropName: '', season: 'Kharif', soilType: 'Loamy', availability: '4hours /day', waterSources: [] });
