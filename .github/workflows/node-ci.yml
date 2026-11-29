@@ -3,49 +3,26 @@ name: Node.js CI
 on:
   pull_request:
     paths:
+      - "frontend/**"
       - "backend/**"
-      - "src/**"
-      - "scripts/**"
-      - "*.js"
-      - "*.jsx"
-      - "*.ts"
-      - "*.tsx"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.*"
-      - "postcss.config.*"
-      - "tailwind.config.*"
-      - "eslint.config.*"
       - ".github/workflows/node-ci.yml"
   push:
     branches:
       - main
     paths:
+      - "frontend/**"
       - "backend/**"
-      - "src/**"
-      - "scripts/**"
-      - "*.js"
-      - "*.jsx"
-      - "*.ts"
-      - "*.tsx"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.*"
-      - "postcss.config.*"
-      - "tailwind.config.*"
-      - "eslint.config.*"
       - ".github/workflows/node-ci.yml"
 
 permissions:
   contents: read
 
 jobs:
-  quality:
+  frontend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -56,12 +33,31 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
         run: npm ci
-      - name: Run backend tests
-        run: npm test
-      - name: Lint source
+      - name: Lint frontend source
         run: npm run lint
       - name: Build frontend
         run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+      - name: Run backend tests
+        run: npm test
