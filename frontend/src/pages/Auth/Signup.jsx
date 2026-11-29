@@ -126,8 +126,7 @@ const Signup = () => {
                   id="signup-fullName"
                 name="fullName"
                   type="text"
-                autoComplete="address-level2""
-                autoComplete="name""
+                autoComplete="name"
                   required
                   value={formData.fullName}
                   onChange={handleChange}
@@ -145,7 +144,7 @@ const Signup = () => {
                   id="signup-email"
                 name="email"
                   type="email"
-                autoComplete="email""
+                autoComplete="email"
                   required
                   value={formData.email}
                   onChange={handleChange}
@@ -163,7 +162,7 @@ const Signup = () => {
                   id="signup-phone"
                 name="phone"
                   type="tel"
-                autoComplete="tel""
+                autoComplete="tel"
                   required
                   value={formData.phone}
                   onChange={handleChange}
