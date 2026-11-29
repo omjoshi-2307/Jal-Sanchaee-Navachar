@@ -52,7 +52,8 @@ const Header = ({ onMenuClick }) => {
   };
 
   return (
-    <header 
+    <header
+      className="app-topbar"
       ref={headerRef}
       style={{
         height: '80px',

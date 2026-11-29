@@ -143,7 +143,7 @@ const FeatureCard = ({ icon: Icon, title, description, delay, onClick }) => (
 );
 
 const Dashboard = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
   const [weather, setWeather] = useState(null);
   const [loadingWeather, setLoadingWeather] = useState(true);
   const [weatherError, setWeatherError] = useState(null);
@@ -226,7 +226,7 @@ const Dashboard = () => {
     <div style={{ display: 'flex', minHeight: '100vh', background: 'transparent' }}>
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
       
-      <main style={{ 
+      <main className="app-main" style={{ 
         flex: 1, 
         marginLeft: isSidebarOpen ? '280px' : '0',
         transition: 'var(--transition)',
@@ -235,8 +235,8 @@ const Dashboard = () => {
       }}>
         <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
         
-        <div style={{ padding: '40px', maxWidth: '1400px', margin: '0 auto' }}>
-          <header style={{ marginBottom: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="dashboard-content" style={{ padding: '40px', maxWidth: '1400px', margin: '0 auto' }}>
+          <header className="dashboard-heading" style={{ marginBottom: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <div>
               <h1 style={{ fontSize: '2.5rem', fontWeight: '900', color: 'var(--primary)', marginBottom: '10px' }}>
                 Field Dashboard
