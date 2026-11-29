@@ -15,7 +15,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
     { name: 'Settings', icon: Settings, path: '/settings' },
   ];
   const renderItems = items => items.map(item => (
-    <NavLink key={item.path} to={item.path} onClick={() => window.innerWidth < 900 && onToggle()}>
+    <NavLink key={item.path} to={item.path} onClick={() => window.innerWidth < 1024 && onToggle()}>
       <item.icon size={18} strokeWidth={1.9} /><span>{item.name}</span>
     </NavLink>
   ));
