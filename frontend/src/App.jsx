@@ -4,7 +4,6 @@ import { AuthProvider } from './context/AuthContext';
 import { routes } from './routes';
 import { Toaster } from 'react-hot-toast';
 
-const FloatingChat = lazy(() => import('./components/FloatingChat'));
 const AppFooter = lazy(() => import('./components/AppFooter'));
 
 function RouteLoading() {
@@ -38,7 +37,6 @@ function App() {
         {!isAuthPage && (
           <>
             <Suspense fallback={null}><AppFooter /></Suspense>
-            <Suspense fallback={null}><FloatingChat /></Suspense>
           </>
         )}
       </div>
