@@ -3,7 +3,12 @@ import net from 'node:net';
 import assert from 'node:assert/strict';
 import { createApiServer } from '../http-server.js';
 
-async function withServer({ saveSchedule = async () => 'unused', verifyIdToken = async () => ({ uid: 'verified-user' }), allowedOrigins = new Set(['http://localhost:5173']) } = {}, run) {
+async function withServer(options = {}, run) {
+  const {
+    saveSchedule = async () => 'unused',
+    verifyIdToken = async () => ({ uid: 'verified-user' }),
+    allowedOrigins = new Set(['http://localhost:5173']),
+  } = options;
   const server = createApiServer({ saveSchedule, verifyIdToken, allowedOrigins });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -11,7 +16,7 @@ async function withServer({ saveSchedule = async () => 'unused', verifyIdToken =
   });
   const address = server.address();
   try {
-    await run(\`http://127.0.0.1:\${address.port}\`);
+    await run('http://127.0.0.1:' + address.port);
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
@@ -24,7 +29,7 @@ const authHeaders = {
 
 test('health route returns an OK status and timestamp', async () => {
   await withServer({}, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/api/health\`);
+    const response = await fetch(baseUrl + '/api/health');
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.status, 'ok');
@@ -32,7 +37,7 @@ test('health route returns an OK status and timestamp', async () => {
   });
 });
 
-test('schedule route uses the UID returned by token verification, never a body-supplied UID', async () => {
+test('schedule route uses verified UID, never a body-supplied UID', async () => {
   let saved;
   await withServer({
     verifyIdToken: async token => {
@@ -44,7 +49,7 @@ test('schedule route uses the UID returned by token verification, never a body-s
       return 'schedule-123';
     },
   }, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const response = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST',
       headers: authHeaders,
       body: JSON.stringify({
@@ -70,12 +75,12 @@ test('rejects missing and invalid authentication before persistence', async () =
     saveSchedule: async () => { saveCalls += 1; return 'unused'; },
   }, async baseUrl => {
     const body = JSON.stringify({ formData: { area: 1, unit: 'acres' } });
-    const missing = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const missing = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body,
     });
     assert.equal(missing.status, 401);
 
-    const invalid = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const invalid = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: authHeaders, body,
     });
     assert.equal(invalid.status, 401);
@@ -86,11 +91,11 @@ test('rejects missing and invalid authentication before persistence', async () =
 test('rejects malformed JSON and invalid input without saving', async () => {
   let saveCalls = 0;
   await withServer({ saveSchedule: async () => { saveCalls += 1; return 'unused'; } }, async baseUrl => {
-    const malformed = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const malformed = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: authHeaders, body: '{bad',
     });
     assert.equal(malformed.status, 400);
-    const invalid = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const invalid = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: authHeaders,
       body: JSON.stringify({ formData: { area: 0, unit: 'Acres' } }),
     });
@@ -101,7 +106,7 @@ test('rejects malformed JSON and invalid input without saving', async () => {
 
 test('rejects missing form data', async () => {
   await withServer({}, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const response = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: authHeaders, body: JSON.stringify({ userId: 'ignored' }),
     });
     assert.equal(response.status, 400);
@@ -110,7 +115,7 @@ test('rejects missing form data', async () => {
 
 test('CORS preflight allows configured origins and Authorization header', async () => {
   await withServer({}, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const response = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'OPTIONS',
       headers: { origin: 'http://localhost:5173', 'access-control-request-method': 'POST' },
     });
@@ -123,7 +128,7 @@ test('CORS preflight allows configured origins and Authorization header', async 
 
 test('rejects origins outside the allowlist', async () => {
   await withServer({}, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/api/health\`, { headers: { origin: 'https://untrusted.example' } });
+    const response = await fetch(baseUrl + '/api/health', { headers: { origin: 'https://untrusted.example' } });
     assert.equal(response.status, 403);
     assert.equal(response.headers.get('access-control-allow-origin'), null);
   });
@@ -131,14 +136,14 @@ test('rejects origins outside the allowlist', async () => {
 
 test('returns 404 for unknown routes', async () => {
   await withServer({}, async baseUrl => {
-    const response = await fetch(\`\${baseUrl}/unknown\`);
+    const response = await fetch(baseUrl + '/unknown');
     assert.equal(response.status, 404);
   });
 });
 
 test('returns 400 for malformed request-target URLs without crashing the server', async () => {
   await withServer({}, async baseUrl => {
-    const { port } = new URL(baseUrl);
+    const port = new URL(baseUrl).port;
     const responseText = await new Promise((resolve, reject) => {
       const socket = net.connect(Number(port), '127.0.0.1');
       let data = '';
@@ -157,13 +162,13 @@ test('accepts JSON media type parameters but rejects invalid media types', async
   let saveCalls = 0;
   await withServer({ saveSchedule: async () => { saveCalls += 1; return 'schedule-123'; } }, async baseUrl => {
     const body = JSON.stringify({ formData: { area: 1, unit: 'acres' } });
-    const valid = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const valid = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: { ...authHeaders, 'content-type': 'Application/JSON; charset=utf-8' }, body,
     });
     assert.equal(valid.status, 200);
 
     for (const contentType of ['application/jsonp', 'application/json-invalid', 'text/application/json']) {
-      const response = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+      const response = await fetch(baseUrl + '/api/generate-schedule', {
         method: 'POST', headers: { ...authHeaders, 'content-type': contentType }, body,
       });
       assert.equal(response.status, 400, contentType);
@@ -176,7 +181,7 @@ test('rejects request bodies above the 100 KiB limit before persistence', async 
   let saveCalls = 0;
   await withServer({ saveSchedule: async () => { saveCalls += 1; return 'unused'; } }, async baseUrl => {
     const body = JSON.stringify({ formData: { area: 1, unit: 'acres' }, padding: 'x'.repeat(100 * 1024) });
-    const response = await fetch(\`\${baseUrl}/api/generate-schedule\`, {
+    const response = await fetch(baseUrl + '/api/generate-schedule', {
       method: 'POST', headers: authHeaders, body,
     });
     assert.equal(response.status, 413);
