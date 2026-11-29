@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow create: if signedInAs(userId)
+        && request.resource.data.role == 'user';
+      allow read: if signedInAs(userId);
+      allow update: if signedInAs(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName', 'phone', 'village', 'farmSize', 'irrigationType',
+          'lastLogin', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /irrigationSchedules/{scheduleId} {
+        allow read, create: if signedInAs(userId);
+        allow update, delete: if false;
+      }
+
+      match /enquiries/{enquiryId} {
+        allow create: if signedInAs(userId)
+          && request.resource.data.keys().hasOnly([
+            'topic', 'message', 'email', 'status', 'source', 'createdAt'
+          ])
+          && request.resource.data.status == 'new';
+        allow read: if signedInAs(userId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

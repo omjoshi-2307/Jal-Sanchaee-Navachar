@@ -5,6 +5,8 @@ on:
     paths:
       - "frontend/**"
       - "backend/**"
+      - "firestore.rules"
+      - "firebase.json"
       - ".github/workflows/node-ci.yml"
   push:
     branches:
