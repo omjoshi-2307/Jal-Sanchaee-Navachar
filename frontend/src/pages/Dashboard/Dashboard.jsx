@@ -158,7 +158,7 @@ const Dashboard = () => {
         const data = await weatherService.getWeatherData(lat, lon);
         setWeather(data);
       } catch (err) {
-        setWeatherError('Failed to load weather data');
+        setWeatherError(err instanceof Error ? err.message : 'Failed to load weather data');
       } finally {
         setLoadingWeather(false);
       }
