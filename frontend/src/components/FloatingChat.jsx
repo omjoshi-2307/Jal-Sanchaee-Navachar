@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, User, Bot, Loader2 } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, Loader2 } from 'lucide-react';
 
 const FloatingChat = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
-    { id: 1, text: "Namaste! I am your JalSanchaee Assistant. How can I help you with your farm today?", sender: 'bot' }
+    { id: 1, text: "Namaste! This is the JalSanchaee demo assistant. Its replies are scripted examples, not live AI advice.", sender: 'bot' }
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const chatEndRef = useRef(null);
@@ -30,7 +30,7 @@ const FloatingChat = () => {
 
     // Simulated AI Response
     setTimeout(() => {
-      let botResponse = "I am processing your request. For irrigation schedules, please use the Smart Planner tool.";
+      let botResponse = "This is a scripted demo reply. For a baseline irrigation estimate, use the Smart Planner and verify the result with local agricultural guidance.";
       if (message.toLowerCase().includes('water')) {
         botResponse = "Optimizing water usage is key! Have you checked your soil moisture levels on the dashboard?";
       } else if (message.toLowerCase().includes('hello') || message.toLowerCase().includes('hi')) {
@@ -81,10 +81,10 @@ const FloatingChat = () => {
                   <Bot size={22} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: '800', fontSize: '1.1rem', letterSpacing: '0.3px' }}>JalSanchaee AI</div>
+                  <div style={{ fontWeight: '800', fontSize: '1.1rem', letterSpacing: '0.3px' }}>JalSanchaee Demo Assistant</div>
                   <div style={{ fontSize: '0.8rem', opacity: 0.9, display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span style={{ width: '6px', height: '6px', background: '#10b981', borderRadius: '50%' }}></span>
-                    Online • Assistant
+                    Demo • scripted replies
                   </div>
                 </div>
               </div>
@@ -127,7 +127,7 @@ const FloatingChat = () => {
               {isTyping && (
                 <div style={{ alignSelf: 'flex-start', background: 'rgba(255,255,255,0.4)', backdropFilter: 'blur(8px)', padding: '12px 20px', borderRadius: '20px 20px 20px 4px', display: 'flex', gap: '8px', alignItems: 'center', border: '1px solid var(--glass-border)' }}>
                   <Loader2 size={18} className="animate-spin" color="var(--primary)" />
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '600' }}>AI is thinking...</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '600' }}>Preparing demo reply...</span>
                 </div>
               )}
               <div ref={chatEndRef} />
