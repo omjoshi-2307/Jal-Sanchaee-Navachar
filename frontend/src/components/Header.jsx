@@ -38,7 +38,7 @@ const Header = ({ onMenuClick, isMenuOpen = false }) => {
       if (headerRef.current && !headerRef.current.contains(event.target)) setActiveDropdown(null);
     };
     const handleShortcut = event => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && searchRef.current && window.getComputedStyle(searchRef.current.parentElement).display !== 'none') {
         event.preventDefault();
         setActiveDropdown('search');
         window.requestAnimationFrame(() => searchRef.current?.focus());
