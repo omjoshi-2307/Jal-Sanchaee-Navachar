@@ -26,20 +26,22 @@ function App() {
 
   return (
     <AuthProvider>
-      <Toaster position="top-right" />
-      <Suspense fallback={<RouteLoading />}>
-        <Routes>
-          {routes.map(route => (
-            <Route key={route.path} path={route.path} element={route.element} />
-          ))}
-        </Routes>
-      </Suspense>
-      {!isAuthPage && (
-        <>
-          <Suspense fallback={null}><AppFooter /></Suspense>
-          <Suspense fallback={null}><FloatingChat /></Suspense>
-        </>
-      )}
+      <div className="app-shell">
+        <Toaster position="top-right" />
+        <Suspense fallback={<RouteLoading />}>
+          <Routes>
+            {routes.map(route => (
+              <Route key={route.path} path={route.path} element={route.element} />
+            ))}
+          </Routes>
+        </Suspense>
+        {!isAuthPage && (
+          <>
+            <Suspense fallback={null}><AppFooter /></Suspense>
+            <Suspense fallback={null}><FloatingChat /></Suspense>
+          </>
+        )}
+      </div>
     </AuthProvider>
   );
 }
