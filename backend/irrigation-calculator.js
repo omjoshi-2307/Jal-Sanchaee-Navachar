@@ -4,7 +4,7 @@ export class IrrigationInputError extends Error {
     this.name = 'IrrigationInputError';
   }
 }
-const normalizeToken = (value) => String(value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+const normalizeToken = (value) => String(value).trim().toLowerCase().replace(/[\\s_-]+/g, '');
 const AREA_TO_ACRES = {
   acre: 1,
   acres: 1,
@@ -25,6 +25,9 @@ const formatLocalDate = (date) => {
 export function calculateIrrigation(data, now = new Date()) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new IrrigationInputError('Form data must be an object.');
+  }
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new IrrigationInputError('Schedule start date must be a valid date.');
   }
 
   const areaValue = data.area;
@@ -48,6 +51,7 @@ export function calculateIrrigation(data, now = new Date()) {
   }
 
   const cropName = String(data.cropName ?? 'default').trim() || 'default';
+  if (cropName.length > 80) throw new IrrigationInputError('Crop name must be 80 characters or fewer.');
   const season = normalizeToken(data.season ?? 'rabi');
   const soilType = normalizeToken(data.soilType ?? 'loamy');
 
@@ -65,10 +69,13 @@ export function calculateIrrigation(data, now = new Date()) {
   const seasonalMultiplier = seasonalMultipliers[season];
   const soilAdjustment = soilType === 'sandy' ? 1.4 : soilType === 'clay' ? 0.7 : 1.0;
   const totalWater = areaInAcres * baseWaterPerAcre * cropFactor * seasonalMultiplier * soilAdjustment;
-  if (!Number.isFinite(totalWater)) {
+  if (!Number.isFinite(totalWater) || totalWater > Number.MAX_SAFE_INTEGER) {
     throw new IrrigationInputError('Calculated water requirement is outside the supported range.');
   }
+  const totalMonthlyWater = Math.round(totalWater);
   const frequency = soilType === 'sandy' ? 'Daily' : 'Twice a week';
+  const baseWeeklyWater = Math.floor(totalMonthlyWater / 4);
+  const remainder = totalMonthlyWater % 4;
 
   const schedule = Array.from({ length: 4 }, (_, index) => {
     const date = new Date(now);
@@ -76,7 +83,7 @@ export function calculateIrrigation(data, now = new Date()) {
     return {
       week: index + 1,
       date: formatLocalDate(date),
-      waterQuantityLiters: Math.round(totalWater / 4),
+      waterQuantityLiters: baseWeeklyWater + (index < remainder ? 1 : 0),
       frequency,
       instructions: `Water in the early ${index % 2 === 0 ? 'morning' : 'evening'} for best results.`,
     };
@@ -85,7 +92,7 @@ export function calculateIrrigation(data, now = new Date()) {
   return {
     summary: {
       cropName,
-      totalMonthlyWater: Math.round(totalWater),
+      totalMonthlyWater,
       averageFrequency: frequency,
       metrics: {
         cropFactor,
