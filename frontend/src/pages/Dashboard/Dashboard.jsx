@@ -5,7 +5,7 @@ import Header from '../../components/Header';
 import { weatherService } from '../../services/weatherService';
 import { Droplets, Wind, Thermometer, CloudRain, ArrowUpRight, CalendarDays, Sprout, ArrowRight, Loader2, AlertCircle, Leaf, RefreshCw } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const StatCard = ({ icon: Icon, label, value, unit, tone, onClick, active, loading }) => (
   <button type="button" className={`stat-card ${active ? 'stat-card-active' : ''}`} onClick={onClick}>
