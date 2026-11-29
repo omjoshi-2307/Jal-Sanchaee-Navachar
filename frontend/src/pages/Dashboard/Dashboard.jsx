@@ -26,7 +26,7 @@ const FeatureCard = ({ icon: Icon, title, description, onClick, label }) => (
 );
 
 const Dashboard = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 900);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
   const [weather, setWeather] = useState(null);
   const [loadingWeather, setLoadingWeather] = useState(true);
   const [weatherError, setWeatherError] = useState('');
