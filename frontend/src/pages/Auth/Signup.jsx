@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import { toast } from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { User, Mail, Lock, Phone, Eye, EyeOff, Loader2, UserPlus, MapPin, Layers, Droplets } from 'lucide-react';
+import { User, Mail, Lock, Phone, Loader2, UserPlus, MapPin, Layers, Droplets } from 'lucide-react';
 import './Auth.css';
 
 const Signup = () => {
