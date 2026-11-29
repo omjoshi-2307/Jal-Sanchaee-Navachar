@@ -88,3 +88,13 @@ test('rejects area conversions and water totals that overflow finite numbers', (
   assert.throws(() => calculateIrrigation({ area: 1e308, unit: 'hectares' }, fixedDate), IrrigationInputError);
   assert.throws(() => calculateIrrigation({ area: 1e308, unit: 'acres' }, fixedDate), IrrigationInputError);
 });
+
+test('rejects invalid schedule dates and overlong crop names', () => {
+  assert.throws(() => calculateIrrigation({ area: 1 }, new Date('invalid')), IrrigationInputError);
+  assert.throws(() => calculateIrrigation({ area: 1, cropName: 'x'.repeat(81) }, fixedDate), IrrigationInputError);
+});
+
+test('weekly allocations sum exactly to the monthly water total', () => {
+  const result = calculateIrrigation({ area: 1, unit: 'acres', cropName: 'Corn', season: 'Kharif', soilType: 'Loamy' }, fixedDate);
+  assert.equal(result.schedule.reduce((sum, week) => sum + week.waterQuantityLiters, 0), result.summary.totalMonthlyWater);
+});

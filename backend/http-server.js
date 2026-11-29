@@ -50,6 +50,10 @@ export function createApiServer({
   return createServer(async (request, response) => {
     const origin = request.headers.origin;
     response.setHeader('Vary', 'Origin');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Referrer-Policy', 'no-referrer');
+    response.setHeader('Cache-Control', 'no-store');
 
     if (origin && !allowedOrigins.has(origin)) {
       sendJson(response, 403, { error: 'Origin is not allowed.' });
