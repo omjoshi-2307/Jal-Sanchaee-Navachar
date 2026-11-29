@@ -11,7 +11,7 @@ import { Sprout, MapPin, CloudSun, Layers, Waves, ChevronRight, Loader2, CheckCi
 
 const Planner = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [schedule, setSchedule] = useState(null);
   const [formData, setFormData] = useState({ area: '', unit: 'acres', cropName: '', season: 'Kharif', soilType: 'Loamy', availability: '4hours /day', waterSources: [] });
@@ -52,7 +52,7 @@ const Planner = () => {
     <div className="app-layout">
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
       <main className="app-main" style={{ marginLeft: isSidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
-        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
+        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} isMenuOpen={isSidebarOpen} />
         <div className="page-content planner-page">
           <header className="page-heading"><div><span className="eyebrow">WATER PLANNING WORKSPACE</span><h1>Irrigation planner</h1><p>Build a baseline estimate around your field, crop and available water sources.</p></div><span className="status-pill"><span /> WEATHER-AWARE</span></header>
 

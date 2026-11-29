@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const INITIAL_NOTIFICATIONS = [];
 
-const Header = ({ onMenuClick }) => {
+const Header = ({ onMenuClick, isMenuOpen = false }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -29,7 +29,7 @@ const Header = ({ onMenuClick }) => {
   return (
     <header className="app-topbar" ref={headerRef}>
       <div className="topbar-left">
-        <button className="icon-button menu-button" onClick={onMenuClick} aria-label="Toggle navigation"><Menu size={20} /></button>
+        <button className="icon-button menu-button" onClick={onMenuClick} aria-label="Toggle navigation" aria-expanded={isMenuOpen} aria-controls="app-navigation"><Menu size={20} /></button>
         <div className="topbar-context"><span className="topbar-eyebrow">JAL SANCHAEE / WORKSPACE</span><span className="topbar-title">Field management</span></div>
         <label className="search-container topbar-search"><Search size={17} /><input type="search" placeholder="Search workspace" aria-label="Search your workspace" /><kbd>⌘ K</kbd></label>
       </div>

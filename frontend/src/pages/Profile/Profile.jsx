@@ -19,7 +19,7 @@ const getRoleLabel = role => {
 
 const Profile = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -92,7 +92,7 @@ const Profile = () => {
     <div className="app-layout">
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
       <main className="app-main" style={{ marginLeft: isSidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
-        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
+        <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} isMenuOpen={isSidebarOpen} />
         <div className="page-content profile-page">
           <header className="page-heading"><div><span className="eyebrow">ACCOUNT / PERSONAL DETAILS</span><h1>Profile</h1><p>Keep your account and farm details up to date.</p></div></header>
           <section className="profile-card">
