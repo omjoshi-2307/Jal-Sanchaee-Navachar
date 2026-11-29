@@ -29,15 +29,22 @@ const Planner = () => {
     event.preventDefault();
     setLoading(true);
     try {
-      const { lat, lon } = await weatherService.getLocation();
-      const weatherData = await weatherService.getWeatherData(lat, lon);
-      const rainfall = weatherData.daily?.precipitation_sum;
-      if (!Array.isArray(rainfall) || rainfall.length < 2 || rainfall.slice(0, 2).some(value => !Number.isFinite(value))) {
-        throw new Error('The weather provider returned an incomplete forecast. Please try again later.');
-      }
+      // The baseline calculation is independent of weather availability.
+      // Forecast context is optional and must never block the user's estimate.
       const result = await irrigationService.generateSchedule(user, formData);
-      const forecastRainfall = rainfall.slice(0, 2).reduce((total, value) => total + value, 0);
-      result.summary.weatherNotice = 'Weather forecast: ' + forecastRainfall.toFixed(1) + ' mm of precipitation across the next two forecast days. Review local field conditions; this baseline estimate is not automatically adjusted for rainfall.';
+      try {
+        const { lat, lon } = await weatherService.getLocation();
+        const weatherData = await weatherService.getWeatherData(lat, lon);
+        const rainfall = weatherData.daily?.precipitation_sum;
+        if (Array.isArray(rainfall) && rainfall.length >= 2 && rainfall.slice(0, 2).every(Number.isFinite)) {
+          const forecastRainfall = rainfall.slice(0, 2).reduce((total, value) => total + value, 0);
+          result.summary.weatherNotice = 'Weather forecast: ' + forecastRainfall.toFixed(1) + ' mm of precipitation across the next two forecast days. Review local field conditions; this baseline estimate is not automatically adjusted for rainfall.';
+        } else {
+          result.summary.weatherNotice = 'A local forecast was unavailable. This baseline estimate uses your field details only; verify conditions before irrigating.';
+        }
+      } catch {
+        result.summary.weatherNotice = 'Weather could not be retrieved, but your baseline estimate was generated from your field details. Verify local conditions before irrigating.';
+      }
       setSchedule(result);
       toast.success('Your baseline irrigation estimate is ready.');
     } catch (error) {
