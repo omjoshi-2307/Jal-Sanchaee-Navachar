@@ -35,14 +35,11 @@ const Signup = () => {
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
           );
+          if (!response.ok) throw new Error('Location lookup failed.');
           const data = await response.json();
           
-          const areaName = data.address.city || 
-                           data.address.town || 
-                           data.address.village || 
-                           data.address.suburb || 
-                           data.address.district || 
-                           'Unknown Area';
+          const address = data.address || {};
+          const areaName = address.city || address.town || address.village || address.suburb || address.district || 'Unknown Area';
           
           setFormData(prev => ({ ...prev, village: areaName }));
           toast.success(`Located: ${areaName}`);
