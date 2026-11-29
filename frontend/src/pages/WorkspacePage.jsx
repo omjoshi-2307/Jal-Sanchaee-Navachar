@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
+import { Link } from 'react-router-dom';
 import { db } from '../firebase/config';
 import { useAuth } from '../context/AuthContext';
 import { enquiryService } from '../services/enquiryService';
@@ -94,7 +95,7 @@ function HistoryPage() {
     <div className="workspace-toolbar"><label className="workspace-search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by crop name" aria-label="Search history"/></label><span className="workspace-muted">{filtered.length} saved {filtered.length === 1 ? 'record' : 'records'}</span></div>
     {loading ? <div className="workspace-state"><Loader2 className="animate-spin"/> Loading your saved records…</div>
       : error ? <div className="workspace-state workspace-error"><ShieldCheck/><p>{error}</p></div>
-      : !filtered.length ? <div className="workspace-empty"><Activity size={30}/><h2>{records.length ? 'No matching records' : 'No saved schedules yet'}</h2><p>{records.length ? 'Try another crop name.' : 'Generate an irrigation estimate in the planner. Successfully saved estimates will appear here.'}</p><a className="workspace-primary-link" href="/irrigation">Open irrigation planner <ChevronRight size={16}/></a></div>
+      : !filtered.length ? <div className="workspace-empty"><Activity size={30}/><h2>{records.length ? 'No matching records' : 'No saved schedules yet'}</h2><p>{records.length ? 'Try another crop name.' : 'Generate an irrigation estimate in the planner. Successfully saved estimates will appear here.'}</p><Link className="workspace-primary-link" to="/irrigation">Open irrigation planner <ChevronRight size={16}/></Link></div>
       : <div className="history-list">{filtered.map(record => {
         const summary = record.summary || record;
         const form = record.formData || {};
@@ -110,13 +111,21 @@ function NotificationsPage() {
   const [reminders] = useState(() => readStorage(STORAGE.reminders, []));
   const [readIds, setReadIds] = useState(() => readStorage(STORAGE.readNotifications, []));
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError('');
     getDocs(collection(db, 'users', user.uid, 'irrigationSchedules')).then(snapshot => {
       if (active) setRecords(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    }).catch(() => {}).finally(() => { if (active) setLoading(false); });
+    }).catch(fetchError => {
+      if (active) setError(fetchError.code === 'permission-denied'
+        ? 'Firestore rules do not currently allow this account to read its saved schedules. Ask the project administrator to deploy the user-scoped rules.'
+        : 'We could not load notifications. Check your connection and Firestore access, then try again.');
+    }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [user]);
+  }, [user, reloadKey]);
   const items = [
     ...records.map(item => ({ id: 'schedule-' + item.id, title: 'Irrigation estimate saved', detail: (item.summary?.cropName || item.formData?.cropName || 'Your crop') + ' · ' + formatWater(item.summary?.totalMonthlyWater), date: item.createdAt, kind: 'schedule' })),
     ...reminders.map(item => ({ id: 'reminder-' + item.id, title: item.title, detail: 'Your local field reminder', date: item.createdAt, kind: 'reminder' })),
@@ -125,6 +134,7 @@ function NotificationsPage() {
   return <section className="workspace-panel">
     <div className="workspace-toolbar"><span className="workspace-muted">{items.filter(item => !readIds.includes(item.id)).length} unread updates</span><button className="workspace-quiet-button" onClick={markAll}><CheckCheck size={16}/> Mark all as read</button></div>
     {loading ? <div className="workspace-state"><Loader2 className="animate-spin"/> Loading updates…</div>
+      : error ? <div className="workspace-state workspace-error" role="alert"><ShieldCheck/><p>{error}</p><button type="button" className="workspace-quiet-button" onClick={() => setReloadKey(value => value + 1)}>Try again</button></div>
       : !items.length ? <div className="workspace-empty"><Bell size={30}/><h2>You are all caught up</h2><p>Saved irrigation estimates and reminders will appear here. Reminder history is stored in this browser.</p></div>
       : <div className="notification-list">{items.map(item => <article className={'workspace-notification ' + (readIds.includes(item.id) ? 'is-read' : '')} key={item.id}><span className="notification-symbol">{item.kind === 'schedule' ? <Droplets size={18}/> : <CalendarClock size={18}/>}</span><div><strong>{item.title}</strong><p>{item.detail}</p><small>{dateLabel(item.date)}</small></div>{!readIds.includes(item.id) && <button aria-label="Mark notification as read" onClick={() => { const next = [...readIds, item.id]; setReadIds(next); writeStorage(STORAGE.readNotifications, next); }}><Check size={16}/></button>}</article>)}</div>}
     <p className="workspace-footnote">Notifications are assembled from your saved schedules and reminders. They are not a server-pushed alert service.</p>
@@ -152,7 +162,9 @@ function AutomationPage() {
   const [when, setWhen] = useState('');
   const [permission, setPermission] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
   const [fired, setFired] = useState(() => readStorage('jal-sanchaee-fired-reminders-v1', []));
+  const [remindersEnabled] = useState(() => readStorage(STORAGE.preferences, {}).reminders !== false);
   useEffect(() => {
+    if (!remindersEnabled) return undefined;
     const check = () => {
       const now = Date.now();
       items.forEach(item => {
@@ -165,7 +177,7 @@ function AutomationPage() {
     check();
     const timer = window.setInterval(check, 30000);
     return () => window.clearInterval(timer);
-  }, [items, fired]);
+  }, [items, fired, remindersEnabled]);
   const add = event => {
     event.preventDefault();
     if (!when || new Date(when).getTime() <= Date.now()) return toast.error('Choose a future date and time.');
@@ -182,14 +194,14 @@ function AutomationPage() {
   const remove = id => { const next = items.filter(item => item.id !== id); setItems(next); writeStorage(STORAGE.reminders, next); };
   return <div className="workspace-stack">
     <section className="workspace-panel workspace-form">
-      <div className="workspace-section-heading"><CalendarClock size={20}/><div><h2>Create a field reminder</h2><p>Reminders run in this browser while the workspace is open.</p></div></div>
+      <div className="workspace-section-heading"><CalendarClock size={20}/><div><h2>Create a field reminder</h2><p>{remindersEnabled ? 'Reminders run in this browser while the workspace is open.' : 'Reminder checks are paused. Enable them in Settings to resume local reminders.'}</p></div></div>
       <form onSubmit={add} className="workspace-reminder-form"><label className="workspace-field"><span>Reminder</span><input value={title} onChange={e => setTitle(e.target.value)} maxLength={90} required/></label><label className="workspace-field"><span>Date and time</span><input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} required/></label><button className="workspace-primary" type="submit"><Plus size={17}/> Add reminder</button></form>
       <div className="workspace-inline-note"><Bell size={16}/><span>Browser permission: <strong>{permission}</strong></span><button className="workspace-quiet-button" type="button" onClick={askPermission}>Enable notifications</button></div>
     </section>
     <section className="workspace-panel"><div className="workspace-section-heading"><Clock3 size={20}/><div><h2>Your reminders</h2><p>{items.length} saved in this browser</p></div></div>
       {!items.length ? <div className="workspace-empty compact"><CalendarClock size={26}/><p>No reminders yet. Add one above.</p></div> : <div className="reminder-list">{items.map(item => <article key={item.id} className="reminder-row"><div><strong>{item.title}</strong><small>{dateLabel(item.when)}</small></div><span className={'reminder-status ' + (fired.includes(item.id) ? 'done' : '')}>{fired.includes(item.id) ? 'Triggered' : 'Scheduled'}</span><button aria-label={'Delete ' + item.title} onClick={() => remove(item.id)}><Trash2 size={16}/></button></article>)}</div>}
     </section>
-    <p className="workspace-footnote">This is reminder automation only. It does not control pumps, valves, irrigation hardware, or send alerts when the browser is closed.</p>
+    <p className="workspace-footnote">This is reminder automation only. It does not control pumps, valves, irrigation hardware, or send alerts when the browser is closed. {remindersEnabled ? 'Checks are active while this page is open.' : 'Checks are currently disabled in Settings.'}</p>
   </div>;
 }
 
