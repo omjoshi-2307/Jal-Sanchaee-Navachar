@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
@@ -33,7 +33,7 @@ const Dashboard = () => {
   const [selectedParam, setSelectedParam] = useState('precip');
   const navigate = useNavigate();
 
-  const fetchWeather = async () => {
+  const fetchWeather = useCallback(async () => {
     try {
       setLoadingWeather(true);
       setWeatherError('');
@@ -45,9 +45,9 @@ const Dashboard = () => {
     } finally {
       setLoadingWeather(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchWeather(); }, []);
+  useEffect(() => { fetchWeather(); }, [fetchWeather]);
 
   const getForecast = () => {
     if (!weather?.daily?.time?.length) return null;
@@ -76,7 +76,7 @@ const Dashboard = () => {
         <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
         <div className="dashboard-content">
           <div className="page-heading">
-            <div><span className="eyebrow">MONDAY — FIELD OVERVIEW</span><h1>Good day, farmer.</h1><p>Your field conditions, weather outlook and water planning — all in one place.</p></div>
+            <div><span className="eyebrow">FIELD OVERVIEW</span><h1>Good day, farmer.</h1><p>Your field conditions, weather outlook and water planning — all in one place.</p></div>
             <button className="btn-secondary refresh-button" onClick={fetchWeather} disabled={loadingWeather}><RefreshCw size={16} className={loadingWeather ? 'animate-spin' : ''} /> Refresh weather</button>
           </div>
 
