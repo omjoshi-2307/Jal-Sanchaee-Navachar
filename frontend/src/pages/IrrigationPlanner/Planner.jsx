@@ -58,37 +58,29 @@ const Planner = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Fetch backend schedule
-      const result = await irrigationService.generateSchedule(user, formData);
-      
-      // 2. Fetch weather forecast for adjustments
+      // Require the actual farm location and a valid forecast before planning.
       const { lat, lon } = await weatherService.getLocation();
       const weatherData = await weatherService.getWeatherData(lat, lon);
-      
-      // Calculate total rainfall forecast for the next 48 hours (approx first 2 daily indices)
-      const rainfall48h = weatherData.daily.precipitation_sum.slice(0, 2).reduce((a, b) => a + b, 0);
-      
-      let weatherNotice = "";
-      if (rainfall48h > 15) {
-        weatherNotice = "⚠️ High rainfall forecast (" + rainfall48h.toFixed(1) + "mm). Irrigation suspended for Week 1.";
-        result.schedule[0].waterQuantityLiters = 0;
-        result.schedule[0].instructions = "RAIN ALERT: " + result.schedule[0].instructions + " (Natural rainfall will suffice)";
-      } else if (rainfall48h > 5) {
-        weatherNotice = "🌧 Moderate rainfall forecast (" + rainfall48h.toFixed(1) + "mm). Irrigation reduced by 50% for Week 1.";
-        result.schedule[0].waterQuantityLiters = Math.round(result.schedule[0].waterQuantityLiters * 0.5);
-        result.schedule[0].instructions = "WEATHER ADJUSTMENT: " + result.schedule[0].instructions + " (Rainfall expected)";
+      const rainfall = weatherData.daily?.precipitation_sum;
+
+      if (!Array.isArray(rainfall) || rainfall.length < 2 ||
+          rainfall.slice(0, 2).some(value => !Number.isFinite(value))) {
+        throw new Error('The weather provider returned an incomplete forecast. Please try again later.');
       }
 
-      if (weatherNotice) {
-        result.summary.weatherNotice = weatherNotice;
-        toast(weatherNotice, { icon: '🌤️' });
-      }
+      // Keep the deterministic baseline estimate unchanged. The current rainfall
+      // thresholds are not agronomically validated and must not alter saved volumes.
+      const result = await irrigationService.generateSchedule(user, formData);
+      const forecastRainfall = rainfall.slice(0, 2).reduce((total, value) => total + value, 0);
+      result.summary.weatherNotice =
+        'Weather forecast: ' + forecastRainfall.toFixed(1) +
+        ' mm of precipitation across the next two forecast days. Review local field conditions; this baseline estimate is not automatically adjusted for rainfall.';
 
       setSchedule(result);
-      toast.success('Irrigation schedule generated with weather insights!');
+      toast.success('Baseline irrigation estimate generated with a current weather forecast.');
     } catch (error) {
       console.error(error);
-      toast.error('Failed to generate schedule');
+      toast.error(error instanceof Error ? error.message : 'Failed to generate schedule');
     } finally {
       setLoading(false);
     }
