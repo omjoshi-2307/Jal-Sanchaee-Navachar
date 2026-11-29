@@ -7,245 +7,85 @@ import { toast } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { weatherService } from '../../services/weatherService';
-import { 
-  Sprout, 
-  MapPin, 
-  CloudSun, 
-  Layers, 
-  Waves, 
-  ChevronRight, 
-  Loader2,
-  CheckCircle2,
-  Droplets // Fixed missing import
-} from 'lucide-react';
+import { Sprout, MapPin, CloudSun, Layers, Waves, ChevronRight, Loader2, CheckCircle2, Droplets, Info, Timer, Wheat } from 'lucide-react';
 
 const Planner = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 900);
   const [loading, setLoading] = useState(false);
   const [schedule, setSchedule] = useState(null);
-  
-  const [formData, setFormData] = useState({
-    area: '',
-    unit: 'acres',
-    cropName: '',
-    season: 'Kharif',
-    soilType: 'Loamy',
-    availability: '4hours /day',
-    waterSources: []
-  });
+  const [formData, setFormData] = useState({ area: '', unit: 'acres', cropName: '', season: 'Kharif', soilType: 'Loamy', availability: '4hours /day', waterSources: [] });
 
   const waterSourceOptions = [
-    { id: 'canal', label: 'Canal', icon: Waves },
-    { id: 'borewell', label: 'Borewell', icon: MapPin },
-    { id: 'pond', label: 'Pond', icon: Droplets },
-    { id: 'drip', label: 'Drip', icon: Droplets },
-    { id: 'sprinkler', label: 'Sprinkler', icon: CloudSun },
-    { id: 'river', label: 'River', icon: Waves }
+    { id: 'canal', label: 'Canal', icon: Waves }, { id: 'borewell', label: 'Borewell', icon: MapPin },
+    { id: 'pond', label: 'Pond', icon: Droplets }, { id: 'drip', label: 'Drip', icon: Droplets },
+    { id: 'sprinkler', label: 'Sprinkler', icon: CloudSun }, { id: 'river', label: 'River', icon: Waves }
   ];
 
-  const handleSourceToggle = (id) => {
-    setFormData(prev => ({
-      ...prev,
-      waterSources: prev.waterSources.includes(id)
-        ? prev.waterSources.filter(s => s !== id)
-        : [...prev.waterSources, id]
-    }));
-  };
+  const update = (key, value) => setFormData(previous => ({ ...previous, [key]: value }));
+  const handleSourceToggle = id => update('waterSources', formData.waterSources.includes(id) ? formData.waterSources.filter(source => source !== id) : [...formData.waterSources, id]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async event => {
+    event.preventDefault();
     setLoading(true);
     try {
-      // Require the actual farm location and a valid forecast before planning.
       const { lat, lon } = await weatherService.getLocation();
       const weatherData = await weatherService.getWeatherData(lat, lon);
       const rainfall = weatherData.daily?.precipitation_sum;
-
-      if (!Array.isArray(rainfall) || rainfall.length < 2 ||
-          rainfall.slice(0, 2).some(value => !Number.isFinite(value))) {
+      if (!Array.isArray(rainfall) || rainfall.length < 2 || rainfall.slice(0, 2).some(value => !Number.isFinite(value))) {
         throw new Error('The weather provider returned an incomplete forecast. Please try again later.');
       }
-
-      // Keep the deterministic baseline estimate unchanged. The current rainfall
-      // thresholds are not agronomically validated and must not alter saved volumes.
       const result = await irrigationService.generateSchedule(user, formData);
       const forecastRainfall = rainfall.slice(0, 2).reduce((total, value) => total + value, 0);
-      result.summary.weatherNotice =
-        'Weather forecast: ' + forecastRainfall.toFixed(1) +
-        ' mm of precipitation across the next two forecast days. Review local field conditions; this baseline estimate is not automatically adjusted for rainfall.';
-
+      result.summary.weatherNotice = 'Weather forecast: ' + forecastRainfall.toFixed(1) + ' mm of precipitation across the next two forecast days. Review local field conditions; this baseline estimate is not automatically adjusted for rainfall.';
       setSchedule(result);
-      toast.success('Baseline irrigation estimate generated with a current weather forecast.');
+      toast.success('Your baseline irrigation estimate is ready.');
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : 'Failed to generate schedule');
+      toast.error(error instanceof Error ? error.message : 'Unable to generate the estimate.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-light)' }}>
+    <div className="app-layout">
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setSidebarOpen(!isSidebarOpen)} />
-      
-      <main style={{ 
-        flex: 1, 
-        marginLeft: isSidebarOpen ? '280px' : '0', // Fixed margin behavior
-        transition: 'all 0.3s ease'
-      }}>
+      <main className="app-main" style={{ marginLeft: isSidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
         <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
-        
-        <div style={{ padding: '40px', maxWidth: '1000px', margin: '0 auto' }}>
-          <header style={{ textAlign: 'center', marginBottom: '48px' }}>
-            <h1 style={{ fontSize: '2.5rem', fontWeight: '900', color: 'var(--primary)', marginBottom: '12px' }}>
-              Smart Irrigation Planner
-            </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', fontWeight: '500' }}>Data-driven water management for sustainable farming</p>
-          </header>
+        <div className="page-content planner-page">
+          <header className="page-heading"><div><span className="eyebrow">WATER PLANNING WORKSPACE</span><h1>Irrigation planner</h1><p>Build a baseline estimate around your field, crop and available water sources.</p></div><span className="status-pill"><span /> WEATHER-AWARE</span></header>
+
+          <div className="planner-intro"><div className="planner-intro-icon"><Droplets size={23} /></div><div><strong>A considered starting point for your field.</strong><p>Complete the farm details below. Your estimate uses fixed crop, season and soil multipliers, with local forecast context.</p></div></div>
 
           <AnimatePresence mode="wait">
             {!schedule ? (
-              <motion.form 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                onSubmit={handleSubmit} 
-                className="glass-card" 
-                style={{ padding: '40px', display: 'flex', flexDirection: 'column', gap: '32px' }}
-              >
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
-                  <div className="input-group">
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', marginBottom: '8px' }}>
-                      <MapPin size={18} color="var(--primary)" /> Farm Area
-                    </label>
-                    <div style={{ display: 'flex', gap: '12px' }}>
-                      <input 
-                        type="number" 
-                        required
-                        value={formData.area}
-                        onChange={(e) => setFormData({...formData, area: e.target.value})}
-                        placeholder="Enter area"
-                        className="auth-input glass-input"
-                      />
-                      <select 
-                        className="auth-input glass-input" 
-                        style={{ width: '120px', padding: '12px' }}
-                        value={formData.unit}
-                        onChange={(e) => setFormData({...formData, unit: e.target.value})}
-                      >
-                        <option>Acres</option>
-                        <option>Hectares</option>
-                        <option>Sq Ft</option>
-                      </select>
-                    </div>
+              <motion.form key="planner-form" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} onSubmit={handleSubmit} className="planner-form">
+                <section className="planner-section">
+                  <div className="planner-section-heading"><span className="step-number">01</span><div><h2>Tell us about your field</h2><p>Start with the size and the crop you are growing.</p></div></div>
+                  <div className="field-grid field-grid-two">
+                    <div className="input-group"><label className="input-label" htmlFor="farm-area"><MapPin size={15} /> Farm area</label><div className="field-with-suffix"><input id="farm-area" type="number" min="0.1" step="0.1" required value={formData.area} onChange={event => update('area', event.target.value)} placeholder="e.g. 2.5" className="auth-input" /><select aria-label="Area unit" value={formData.unit} onChange={event => update('unit', event.target.value)} className="auth-input unit-select"><option value="acres">Acres</option><option value="hectares">Hectares</option><option value="sqft">Sq Ft</option></select></div></div>
+                    <div className="input-group"><label className="input-label" htmlFor="crop-name"><Wheat size={15} /> Crop name</label><input id="crop-name" type="text" required value={formData.cropName} onChange={event => update('cropName', event.target.value)} placeholder="e.g. Rice, Wheat, Cotton" className="auth-input" /></div>
                   </div>
+                </section>
 
-                  <div className="input-group">
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', marginBottom: '8px' }}>
-                      <Sprout size={18} color="var(--primary)" /> Crop Details
-                    </label>
-                    <input 
-                      type="text" 
-                      required
-                      value={formData.cropName}
-                      onChange={(e) => setFormData({...formData, cropName: e.target.value})}
-                      placeholder="e.g. Rice, Wheat"
-                      className="auth-input glass-input"
-                    />
+                <section className="planner-section">
+                  <div className="planner-section-heading"><span className="step-number">02</span><div><h2>Growing conditions</h2><p>These details help shape the preliminary water estimate.</p></div></div>
+                  <div className="field-grid field-grid-three">
+                    <div className="input-group"><label className="input-label" htmlFor="season"><CloudSun size={15} /> Growing season</label><select id="season" className="auth-input" value={formData.season} onChange={event => update('season', event.target.value)}><option>Kharif</option><option>Rabi</option><option>Zaid</option></select></div>
+                    <div className="input-group"><label className="input-label" htmlFor="soil"><Layers size={15} /> Soil texture</label><select id="soil" className="auth-input" value={formData.soilType} onChange={event => update('soilType', event.target.value)}><option>Loamy</option><option>Sandy</option><option>Clay</option><option>Silt</option></select></div>
+                    <div className="input-group"><label className="input-label" htmlFor="availability"><Timer size={15} /> Water availability</label><input id="availability" type="text" className="auth-input" value={formData.availability} onChange={event => update('availability', event.target.value)} placeholder="e.g. 4 hours/day" /></div>
                   </div>
-                </div>
+                </section>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '24px' }}>
-                  <div className="input-group">
-                    <label style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>Season</label>
-                    <select 
-                      className="auth-input glass-input" 
-                      style={{ padding: '12px' }}
-                      value={formData.season}
-                      onChange={(e) => setFormData({...formData, season: e.target.value})}
-                    >
-                      <option>Kharif</option>
-                      <option>Rabi</option>
-                      <option>Zaid</option>
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>Soil Texture</label>
-                    <select 
-                      className="auth-input glass-input" 
-                      style={{ padding: '12px' }}
-                      value={formData.soilType}
-                      onChange={(e) => setFormData({...formData, soilType: e.target.value})}
-                    >
-                      <option>Loamy</option>
-                      <option>Sandy</option>
-                      <option>Clay</option>
-                      <option>Silt</option>
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>Availability Schedule</label>
-                    <input 
-                      type="text" 
-                      value={formData.availability}
-                      onChange={(e) => setFormData({...formData, availability: e.target.value})}
-                      className="auth-input glass-input"
-                    />
-                  </div>
-                </div>
+                <section className="planner-section">
+                  <div className="planner-section-heading"><span className="step-number">03</span><div><h2>Available water sources</h2><p>Select all sources currently available to your farm.</p></div></div>
+                  <div className="source-grid">{waterSourceOptions.map(option => { const Icon = option.icon; const selected = formData.waterSources.includes(option.id); return <button key={option.id} type="button" className={`source-option ${selected ? 'selected' : ''}`} aria-pressed={selected} onClick={() => handleSourceToggle(option.id)}><Icon size={18} /><span>{option.label}</span>{selected && <CheckCircle2 size={16} />}</button>; })}</div>
+                </section>
 
-                <div className="input-group">
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', marginBottom: '16px' }}>
-                    <Layers size={18} color="var(--primary)" /> Water Sources
-                  </label>
-                  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                    {waterSourceOptions.map(option => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => handleSourceToggle(option.id)}
-                        style={{
-                          padding: '12px 24px',
-                          borderRadius: '24px',
-                          border: '1px solid var(--primary)',
-                          background: formData.waterSources.includes(option.id) ? 'var(--primary)' : 'rgba(255, 255, 255, 0.3)',
-                          backdropFilter: 'blur(4px)',
-                          color: formData.waterSources.includes(option.id) ? 'white' : 'var(--primary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          cursor: 'pointer',
-                          transition: 'var(--transition)',
-                          fontWeight: '600',
-                          boxShadow: formData.waterSources.includes(option.id) ? '0 4px 12px rgba(24, 78, 108, 0.3)' : 'none'
-                        }}
-                      >
-                        <option.icon size={18} />
-                        {option.label}
-                        {formData.waterSources.includes(option.id) && <CheckCircle2 size={16} />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="submit-btn"
-                  style={{ padding: '18px', fontSize: '1.1rem' }}
-                >
-                  {loading ? (
-                    <Loader2 className="animate-spin" size={24} />
-                  ) : (
-                    <>Generate My Schedule <ChevronRight size={20} /></>
-                  )}
-                </button>
+                <div className="planner-submit-row"><div className="planner-disclaimer"><Info size={16} /><span>Preliminary estimate only. Check field conditions and local agricultural guidance.</span></div><button type="submit" disabled={loading} className="submit-btn planner-submit">{loading ? <><Loader2 className="animate-spin" size={18} /> Preparing estimate…</> : <>Generate estimate <ChevronRight size={18} /></>}</button></div>
               </motion.form>
-            ) : (
-              // Passing result to scheduleData to match child component
-              <ScheduleView scheduleData={schedule} onReset={() => setSchedule(null)} />
-            )}
+            ) : <ScheduleView scheduleData={schedule} onReset={() => setSchedule(null)} />}
           </AnimatePresence>
         </div>
       </main>
