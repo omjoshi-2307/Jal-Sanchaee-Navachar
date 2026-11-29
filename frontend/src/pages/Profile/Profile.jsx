@@ -35,7 +35,7 @@ const getRoleLabel = role => {
 
 const Profile = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 900);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -153,8 +153,8 @@ const Profile = () => {
       }}>
         <Header onMenuClick={() => setSidebarOpen(!isSidebarOpen)} />
         
-        <div style={{ padding: '40px', maxWidth: '800px', margin: '0 auto' }}>
-          <header style={{ marginBottom: '40px' }}>
+        <div className="page-content profile-page">
+          <header className="page-heading">
             <h1 style={{ fontSize: '2.5rem', fontWeight: '900', color: 'var(--primary)', marginBottom: '10px' }}>
               My Profile
             </h1>
