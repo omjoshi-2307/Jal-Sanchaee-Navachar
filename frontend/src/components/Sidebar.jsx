@@ -6,7 +6,6 @@ import {
   Settings, 
   LogOut, 
   HelpCircle,
-  Menu,
   X
 } from 'lucide-react';
 import { authService } from '../services/authService';
