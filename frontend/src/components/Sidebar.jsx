@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Droplets, History, Settings, LogOut, HelpCircle, X, Sprout, Zap } from 'lucide-react';
+import { LayoutDashboard, Droplets, History, Settings, LogOut, HelpCircle, X, Sprout, Zap, Bell } from 'lucide-react';
 import { authService } from '../services/authService';
 
 const Sidebar = ({ isOpen, onToggle }) => {
@@ -11,6 +11,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
   const toolsItems = [
     { name: 'Crop analysis', icon: Sprout, path: '/analysis' },
     { name: 'Automation', icon: Zap, path: '/automation' },
+    { name: 'Notifications', icon: Bell, path: '/notifications' },
     { name: 'Help & support', icon: HelpCircle, path: '/support' },
     { name: 'Settings', icon: Settings, path: '/settings' },
   ];
@@ -22,7 +23,7 @@ const Sidebar = ({ isOpen, onToggle }) => {
   return (
     <>
       {isOpen && <button type="button" aria-label="Close navigation overlay" onClick={onToggle} className="sidebar-overlay" />}
-      <aside className="app-sidebar" style={{ position: 'fixed', inset: '0 auto 0 0', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(-105%)', transition: 'transform var(--transition)' }}>
+      <aside className="app-sidebar" style={{ position: 'fixed', inset: '14px auto 14px 14px', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))', transition: 'transform var(--transition)' }}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Droplets size={21} strokeWidth={2.4} /></div>
           <div><div className="brand-name">JalSanchaee</div><div className="brand-caption">Water intelligence</div></div>
