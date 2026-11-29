@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -11,11 +10,8 @@ import {
   X
 } from 'lucide-react';
 import { authService } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
 
 const Sidebar = ({ isOpen, onToggle }) => {
-  const { user } = useAuth();
-
   const navItems = [
     { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
     { name: 'Irrigation Planner', icon: Droplets, path: '/irrigation' },
