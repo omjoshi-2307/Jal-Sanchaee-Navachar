@@ -6,6 +6,7 @@ import './glass-theme.css'
 import './field-workspace.css'
 import './premium-glass.css'
 import './production-hardening.css'
+import './premium-redesign.css'
 import { BrowserRouter } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 
