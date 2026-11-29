@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { db } from '../firebase/config';
 import { useAuth } from '../context/AuthContext';
 import { enquiryService } from '../services/enquiryService';
-import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import { toast } from 'react-hot-toast';
 import {
@@ -48,11 +47,9 @@ const pageMeta = {
 };
 
 function PageShell({ type, children }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   return <div className="app-layout">
-    <Sidebar isOpen={sidebarOpen} onToggle={() => setSidebarOpen(value => !value)} />
-    <main className="app-main" style={{ marginLeft: sidebarOpen ? '292px' : '0', transition: 'var(--transition)' }}>
-      <Header onMenuClick={() => setSidebarOpen(value => !value)} isMenuOpen={sidebarOpen} />
+    <main className="app-main">
+      <Header />
       <div className="page-content workspace-page">
         <header className="page-heading"><div><span className="eyebrow">{pageMeta[type].eyebrow}</span><h1>{pageMeta[type].title}</h1><p>{pageMeta[type].description}</p></div></header>
         {children}
