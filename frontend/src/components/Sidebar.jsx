@@ -1,8 +1,15 @@
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Droplets, History, Settings, LogOut, HelpCircle, X, Sprout, Zap, Bell } from 'lucide-react';
 import { authService } from '../services/authService';
 
 const Sidebar = ({ isOpen, onToggle }) => {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = event => { if (event.key === 'Escape') onToggle(); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onToggle]);
   const primaryItems = [
     { name: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
     { name: 'Irrigation planner', icon: Droplets, path: '/irrigation' },
@@ -16,14 +23,14 @@ const Sidebar = ({ isOpen, onToggle }) => {
     { name: 'Settings', icon: Settings, path: '/settings' },
   ];
   const renderItems = items => items.map(item => (
-    <NavLink key={item.path} to={item.path} onClick={() => window.innerWidth < 1024 && onToggle()}>
+    <NavLink key={item.path} to={item.path} onClick={onToggle}>
       <item.icon size={18} strokeWidth={1.9} /><span>{item.name}</span>
     </NavLink>
   ));
   return (
     <>
       {isOpen && <button type="button" aria-label="Close navigation overlay" onClick={onToggle} className="sidebar-overlay" />}
-      <aside className="app-sidebar" style={{ position: 'fixed', inset: '14px auto 14px 14px', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))', transition: 'transform var(--transition)' }}>
+      <aside id="app-navigation" className="app-sidebar" role="dialog" aria-modal="true" aria-label="Main navigation" aria-hidden={!isOpen} inert={!isOpen} style={{ position: 'fixed', inset: '14px auto 14px 14px', zIndex: 50, display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(calc(-100% - 24px))', transition: 'transform var(--transition)' }}>
         <div className="sidebar-brand">
           <div className="brand-mark"><Droplets size={21} strokeWidth={2.4} /></div>
           <div><div className="brand-name">JalSanchaee</div><div className="brand-caption">Water intelligence</div></div>
