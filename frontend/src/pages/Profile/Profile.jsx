@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
 import { useAuth } from '../../context/AuthContext';
@@ -49,8 +48,6 @@ const Profile = () => {
     farmSize: '',
     irrigationType: 'Drip'
   });
-
-  const navigate = useNavigate();
 
   const handleLocateMe = async () => {
     if (!navigator.geolocation) {
@@ -104,7 +101,7 @@ const Profile = () => {
             createdAt: data.createdAt
           });
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to load profile data');
       } finally {
         setLoading(false);
@@ -129,7 +126,7 @@ const Profile = () => {
         irrigationType: profileData.irrigationType
       });
       toast.success('Profile updated successfully!');
-    } catch (error) {
+    } catch {
       toast.error('Failed to update profile');
     } finally {
       setSaving(false);
