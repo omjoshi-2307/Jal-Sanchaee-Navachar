@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import Header from '../../components/Header';
@@ -158,7 +158,7 @@ const Dashboard = () => {
         const data = await weatherService.getWeatherData(lat, lon);
         setWeather(data);
       } catch (err) {
-        setWeatherError('Failed to load weather data');
+        setWeatherError(err instanceof Error ? err.message : 'Failed to load weather data');
       } finally {
         setLoadingWeather(false);
       }
@@ -242,7 +242,7 @@ const Dashboard = () => {
                 Field Dashboard
               </h1>
               <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', fontWeight: '500' }}>
-                Real-time monitoring and smart insights for your sustainable farm.
+                Local weather information and tools for planning farm irrigation.
               </p>
             </div>
             {weatherError && (
@@ -378,7 +378,7 @@ const Dashboard = () => {
             <FeatureCard 
               icon={Calendar} 
               title="Irrigation Planner" 
-              description="Generate AI-powered schedules based on precise soil and crop metrics."
+              description="Generate a baseline water estimate from farm area, crop, season, and soil inputs."
               delay={0.1}
               onClick={() => navigate('/irrigation')}
             />

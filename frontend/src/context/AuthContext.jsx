@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase/config';
 import { authService } from '../services/authService';
@@ -10,33 +11,44 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log('[JalSanchaee] Setting up Auth State Observer...');
-
+    let active = true;
     const timer = setTimeout(() => {
-      if (loading) {
-        console.warn('[JalSanchaee] Auth initialization timed out. Proceeding...');
+      if (active) {
+        console.warn('[JalSanchaee] Firebase authentication initialization timed out.');
         setLoading(false);
       }
     }, 10000);
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-      clearTimeout(timer);
-    });
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      currentUser => {
+        if (!active) return;
+        clearTimeout(timer);
+        setUser(currentUser);
+        setLoading(false);
+      },
+      error => {
+        if (!active) return;
+        clearTimeout(timer);
+        console.error('[JalSanchaee] Authentication state listener failed:', error);
+        setUser(null);
+        setLoading(false);
+      },
+    );
 
     return () => {
-      unsubscribe();
+      active = false;
       clearTimeout(timer);
+      unsubscribe();
     };
-  }, [loading]);
+  }, []);
 
   const value = {
     user,
     loading,
     isAuthenticated: !!user,
     isVerified: !!user && user.emailVerified,
-    logout: authService.logout
+    logout: authService.logout,
   };
 
   return (
@@ -47,21 +59,23 @@ export const AuthProvider = ({ children }) => {
           justifyContent: 'center',
           alignItems: 'center',
           height: '100vh',
-          background: 'var(--bg-main)'
+          background: 'var(--bg-main)',
         }}>
-          <div className="animate-spin" style={{ width: '40px', height: '40px', border: '4px solid var(--primary)', borderTopColor: 'transparent', borderRadius: '50%' }}></div>
+          <div className="animate-spin" style={{
+            width: '40px',
+            height: '40px',
+            border: '4px solid var(--primary)',
+            borderTopColor: 'transparent',
+            borderRadius: '50%',
+          }} />
         </div>
-      ) : (
-        children
-      )}
+      ) : children}
     </AuthContext.Provider>
   );
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };

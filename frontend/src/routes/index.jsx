@@ -1,11 +1,6 @@
+import { lazy } from 'react';
 import { Navigate } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
-import Login from '../pages/Auth/Login';
-import Signup from '../pages/Auth/Signup';
-import Dashboard from '../pages/Dashboard/Dashboard';
-import Planner from '../pages/IrrigationPlanner/Planner';
-import Profile from '../pages/Profile/Profile';
-import PlaceholderPage from '../pages/PlaceholderPage';
 import {
   History,
   Settings,
@@ -13,8 +8,14 @@ import {
   Zap,
   Sprout,
   Bell,
-  User
 } from 'lucide-react';
+
+const Login = lazy(() => import('../pages/Auth/Login'));
+const Signup = lazy(() => import('../pages/Auth/Signup'));
+const Dashboard = lazy(() => import('../pages/Dashboard/Dashboard'));
+const Planner = lazy(() => import('../pages/IrrigationPlanner/Planner'));
+const Profile = lazy(() => import('../pages/Profile/Profile'));
+const PlaceholderPage = lazy(() => import('../pages/PlaceholderPage'));
 
 export const routes = [
   { path: '/login', element: <Login /> },
@@ -25,7 +26,7 @@ export const routes = [
       <ProtectedRoute>
         <Dashboard />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/irrigation',
@@ -33,7 +34,7 @@ export const routes = [
       <ProtectedRoute>
         <Planner />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/history',
@@ -45,7 +46,7 @@ export const routes = [
           description="Review your past irrigation schedules and farm performance data."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/settings',
@@ -57,7 +58,7 @@ export const routes = [
           description="Manage your profile, farm locations, and notification preferences."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/support',
@@ -69,7 +70,7 @@ export const routes = [
           description="Get expert advice on irrigation best practices and system troubleshooting."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/automation',
@@ -81,7 +82,7 @@ export const routes = [
           description="Configure automated watering triggers and smart pump integration."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/analysis',
@@ -93,7 +94,7 @@ export const routes = [
           description="Deep insights into crop health through satellite imagery and soil sensors."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/notifications',
@@ -105,7 +106,7 @@ export const routes = [
           description="View all your alerts and updates in one place."
         />
       </ProtectedRoute>
-    )
+    ),
   },
   {
     path: '/profile',
@@ -113,8 +114,8 @@ export const routes = [
       <ProtectedRoute>
         <Profile />
       </ProtectedRoute>
-    )
+    ),
   },
   { path: '/', element: <Navigate to="/dashboard" replace /> },
-  { path: '*', element: <Navigate to="/dashboard" replace /> }
+  { path: '*', element: <Navigate to="/dashboard" replace /> },
 ];

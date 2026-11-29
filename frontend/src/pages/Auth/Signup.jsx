@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import { toast } from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { User, Mail, Lock, Phone, Eye, EyeOff, Loader2, UserPlus, MapPin, Layers, Droplets } from 'lucide-react';
+import { User, Mail, Lock, Phone, Loader2, UserPlus, MapPin, Layers, Droplets } from 'lucide-react';
 import './Auth.css';
 
 const Signup = () => {
@@ -46,13 +46,13 @@ const Signup = () => {
           
           setFormData(prev => ({ ...prev, village: areaName }));
           toast.success(`Located: ${areaName}`);
-        } catch (error) {
+        } catch {
           toast.error('Failed to resolve location name');
         } finally {
           setLocating(false);
         }
       },
-      (error) => {
+      () => {
         toast.error('Location access denied');
         setLocating(false);
       }

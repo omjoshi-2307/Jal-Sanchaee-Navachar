@@ -1,6 +1,5 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { Droplets, Calendar, BarChart3, Info, RotateCcw } from 'lucide-react';
+import { Droplets, Calendar, Info, RotateCcw } from 'lucide-react';
 
 const ScheduleView = ({ scheduleData, onReset }) => {
   if (!scheduleData) return null;
@@ -18,9 +17,9 @@ const ScheduleView = ({ scheduleData, onReset }) => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '30px' }}>
           <div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--primary)', marginBottom: '8px' }}>
-              Optimized Irrigation Schedule
+              Baseline Irrigation Estimate
             </h2>
-            <p style={{ color: 'var(--text-muted)' }}>Tailored for {summary.cropName} on your farm</p>
+            <p style={{ color: 'var(--text-muted)' }}>A preliminary estimate for {summary.cropName} based on the selected farm inputs</p>
             {summary.weatherNotice && (
               <div style={{ 
                 marginTop: '12px', 
@@ -107,11 +106,10 @@ const ScheduleView = ({ scheduleData, onReset }) => {
         }}>
           <Info size={24} style={{ color: 'var(--primary)', flexShrink: 0 }} />
           <div>
-            <h4 style={{ fontWeight: '700', marginBottom: '6px', color: 'var(--text-main)' }}>Expert Insight</h4>
+            <h4 style={{ fontWeight: '700', marginBottom: '6px', color: 'var(--text-main)' }}>Estimation Notes</h4>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-              This schedule optimizes for a seasonal multiplier of {summary.metrics.seasonalMultiplier}. 
-              The irrigation frequency of {summary.averageFrequency} ensures maximal soil absorption 
-              while maintaining deep root hydration for {summary.cropName}.
+              This estimate uses fixed crop, season, and soil multipliers. It is not a validated agronomic recommendation. 
+              Confirm water needs with local agricultural guidance, soil moisture, crop growth stage, and field conditions before irrigating.
             </p>
           </div>
         </div>
