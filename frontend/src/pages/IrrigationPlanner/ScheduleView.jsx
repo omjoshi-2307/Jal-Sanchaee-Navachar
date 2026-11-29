@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Droplets, Calendar, BarChart3, Info, RotateCcw } from 'lucide-react';
+import { Droplets, Calendar, Info, RotateCcw } from 'lucide-react';
 
 const ScheduleView = ({ scheduleData, onReset }) => {
   if (!scheduleData) return null;
