@@ -119,12 +119,14 @@ const Signup = () => {
         <div className="auth-scroll-area">
           <form onSubmit={handleSubmit} className="auth-form" id="signup-form">
             <div className="input-group">
-              <label className="input-label">Full Name</label>
+              <label className="input-label" htmlFor="signup-fullName">Full Name</label>
               <div className="input-wrapper">
                 <User className="input-icon" size={17} />
                 <input
-                  name="fullName"
+                  id="signup-fullName"
+                name="fullName"
                   type="text"
+                autoComplete="name"
                   required
                   value={formData.fullName}
                   onChange={handleChange}
@@ -135,12 +137,14 @@ const Signup = () => {
             </div>
 
             <div className="input-group">
-              <label className="input-label">Email Address</label>
+              <label className="input-label" htmlFor="signup-email">Email Address</label>
               <div className="input-wrapper">
                 <Mail className="input-icon" size={17} />
                 <input
-                  name="email"
+                  id="signup-email"
+                name="email"
                   type="email"
+                autoComplete="email"
                   required
                   value={formData.email}
                   onChange={handleChange}
@@ -151,12 +155,14 @@ const Signup = () => {
             </div>
 
             <div className="input-group">
-              <label className="input-label">Phone Number</label>
+              <label className="input-label" htmlFor="signup-phone">Phone Number</label>
               <div className="input-wrapper">
                 <Phone className="input-icon" size={17} />
                 <input
-                  name="phone"
+                  id="signup-phone"
+                name="phone"
                   type="tel"
+                autoComplete="tel"
                   required
                   value={formData.phone}
                   onChange={handleChange}
@@ -167,11 +173,12 @@ const Signup = () => {
             </div>
 
             <div className="input-group">
-              <label className="input-label">Village / Location</label>
+              <label className="input-label" htmlFor="signup-village">Village / Location</label>
               <div className="input-wrapper">
                 <MapPin className="input-icon" size={17} />
                 <input
-                  name="village"
+                  id="signup-village"
+                name="village"
                   type="text"
                   required
                   value={formData.village}
@@ -209,11 +216,12 @@ const Signup = () => {
 
             <div className="responsive-grid">
               <div className="input-group">
-                <label className="input-label">Farm Size (Acres)</label>
+                <label className="input-label" htmlFor="signup-farmSize">Farm Size (Acres)</label>
                 <div className="input-wrapper">
                   <Layers className="input-icon" size={17} />
                   <input
-                    name="farmSize"
+                    id="signup-farmSize"
+                name="farmSize"
                     type="number"
                     step="0.1"
                     required
@@ -225,11 +233,12 @@ const Signup = () => {
                 </div>
               </div>
               <div className="input-group">
-                <label className="input-label">Irrigation Type</label>
+                <label className="input-label" htmlFor="signup-irrigationType">Irrigation Type</label>
                 <div className="input-wrapper">
                   <Droplets className="input-icon" size={17} />
                   <select
-                    name="irrigationType"
+                    id="signup-irrigationType"
+                name="irrigationType"
                     required
                     value={formData.irrigationType}
                     onChange={handleChange}
@@ -247,11 +256,12 @@ const Signup = () => {
 
             <div className="responsive-grid">
               <div className="input-group">
-                <label className="input-label">Password</label>
+                <label className="input-label" htmlFor="signup-password">Password</label>
                 <div className="input-wrapper">
                   <Lock className="input-icon" size={17} />
                   <input
-                    name="password"
+                    id="signup-password"
+                name="password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={formData.password}
@@ -262,11 +272,12 @@ const Signup = () => {
                 </div>
               </div>
               <div className="input-group">
-                <label className="input-label">Confirm</label>
+                <label className="input-label" htmlFor="signup-confirmPassword">Confirm</label>
                 <div className="input-wrapper">
                   <Lock className="input-icon" size={17} />
                   <input
-                    name="confirmPassword"
+                    id="signup-confirmPassword"
+                name="confirmPassword"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={formData.confirmPassword}
