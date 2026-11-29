@@ -80,4 +80,4 @@ Backend (`cd backend`):
 npm test
 ```
 
-Weather data is requested from Open-Meteo. Weather-dependent schedule adjustments are still a separate known issue and should not be treated as validated agronomic advice.
+Weather data is requested from Open-Meteo. The planner requires location access and a valid forecast, but it does not automatically reduce irrigation volumes based on rainfall. The calculator is a preliminary fixed-factor estimate, not a validated agronomic recommendation; verify decisions with local agricultural guidance and field conditions. The floating chat currently uses scripted demo replies, not a live AI model.
