@@ -36,7 +36,6 @@ export const weatherService = {
         daily: 'precipitation_sum,temperature_2m_max,wind_speed_10m_max',
         hourly: 'relative_humidity_2m',
         timezone: 'auto',
-        forecast_days: 2,
       },
     });
     return response.data;
