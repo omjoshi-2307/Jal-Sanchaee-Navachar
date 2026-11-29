@@ -19,7 +19,7 @@ const getRoleLabel = role => {
 
 const Profile = () => {
   const { user } = useAuth();
-  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 900);
+  const [isSidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
