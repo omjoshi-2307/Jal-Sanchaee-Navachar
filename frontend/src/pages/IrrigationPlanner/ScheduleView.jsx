@@ -109,9 +109,8 @@ const ScheduleView = ({ scheduleData, onReset }) => {
           <div>
             <h4 style={{ fontWeight: '700', marginBottom: '6px', color: 'var(--text-main)' }}>Estimation Notes</h4>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-              This schedule optimizes for a seasonal multiplier of {summary.metrics.seasonalMultiplier}. 
-              The irrigation frequency of {summary.averageFrequency} ensures maximal soil absorption 
-              while maintaining deep root hydration for {summary.cropName}.
+              This estimate uses fixed crop, season, and soil multipliers. It is not a validated agronomic recommendation. 
+              Confirm water needs with local agricultural guidance, soil moisture, crop growth stage, and field conditions before irrigating.
             </p>
           </div>
         </div>
