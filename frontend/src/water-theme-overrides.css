@@ -17,7 +17,7 @@ body::before{opacity:.13;background-image:radial-gradient(rgba(10,91,111,.2) .55
 ::selection{background:#bcefed;color:#073b57}
 :focus-visible{outline:3px solid rgba(35,160,177,.35)!important;outline-offset:3px}
 .app-layout{min-height:100vh}
-.app-main{width:100%;min-height:0;margin-left:0!important;transition:none!important}
+.app-main{width:100%;min-width:0;min-height:0;transition:margin-left 180ms ease!important}
 /* Compact, static header: never consumes viewport space while scrolling. */
 .app-topbar{
  position:relative!important;top:auto!important;z-index:30;min-height:60px!important;
@@ -175,3 +175,9 @@ body::before{opacity:.13;background-image:radial-gradient(rgba(10,91,111,.2) .55
     min-width:0!important;
   }
 }
+
+/* On compact screens the navigation is an overlay, never a content offset. */
+@media(max-width:900px){.app-main{margin-left:0!important}}
+/* Keep the drawer scrollable without exposing a second visual scrollbar. */
+.app-sidebar{scrollbar-width:none;-ms-overflow-style:none}
+.app-sidebar::-webkit-scrollbar{display:none}
