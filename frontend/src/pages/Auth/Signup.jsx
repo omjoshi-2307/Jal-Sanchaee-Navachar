@@ -278,10 +278,10 @@ const Signup = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '4px' }} onClick={() => setShowPassword(!showPassword)}>
-              <input type="checkbox" checked={showPassword} onChange={() => {}} style={{ cursor: 'pointer' }} />
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-main)' }}>Show Passwords</span>
-            </div>
+            <label htmlFor="show-passwords" style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '4px' }}>
+              <input id="show-passwords" type="checkbox" checked={showPassword} onChange={event => setShowPassword(event.target.checked)} style={{ cursor: 'pointer' }} />
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-main)' }}>Show passwords</span>
+            </label>
           </form>
         </div>
 

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
 
 const Login = lazy(() => import('../pages/Auth/Login'));
@@ -10,6 +10,17 @@ const Profile = lazy(() => import('../pages/Profile/Profile'));
 const WorkspacePage = lazy(() => import('../pages/WorkspacePage'));
 
 const protectedPage = element => <ProtectedRoute>{element}</ProtectedRoute>;
+
+function NotFound() {
+  return (
+    <main className="not-found-page">
+      <span className="eyebrow">404 / PAGE NOT FOUND</span>
+      <h1>This page isn’t part of your workspace.</h1>
+      <p>The address may be incorrect, or the page may have moved.</p>
+      <Link className="submit-btn" to="/dashboard">Return to dashboard</Link>
+    </main>
+  );
+}
 
 export const routes = [
   { path: '/login', element: <Login /> },
@@ -24,5 +35,5 @@ export const routes = [
   { path: '/notifications', element: protectedPage(<WorkspacePage type="notifications" />) },
   { path: '/profile', element: protectedPage(<Profile />) },
   { path: '/', element: <Navigate to="/dashboard" replace /> },
-  { path: '*', element: <Navigate to="/dashboard" replace /> },
+  { path: '*', element: <NotFound /> },
 ];
