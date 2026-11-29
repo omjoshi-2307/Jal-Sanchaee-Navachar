@@ -21,14 +21,10 @@ async function readJsonBody(request) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > BODY_LIMIT_BYTES) {
-      throw new HttpInputError('Request body is too large.', 413);
-    }
+    if (size > BODY_LIMIT_BYTES) throw new HttpInputError('Request body is too large.', 413);
     chunks.push(chunk);
   }
-  if (size === 0) {
-    throw new HttpInputError('Request body must contain JSON.');
-  }
+  if (size === 0) throw new HttpInputError('Request body must contain JSON.');
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
@@ -36,15 +32,33 @@ async function readJsonBody(request) {
   }
 }
 
-export function createApiServer({ saveSchedule }) {
-  if (typeof saveSchedule !== 'function') {
-    throw new TypeError('saveSchedule must be a function.');
-  }
+function readAllowedOrigins(value = process.env.ALLOWED_ORIGINS) {
+  return new Set((value || 'http://localhost:5173')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean));
+}
+
+export function createApiServer({
+  saveSchedule,
+  verifyIdToken,
+  allowedOrigins = readAllowedOrigins(),
+}) {
+  if (typeof saveSchedule !== 'function') throw new TypeError('saveSchedule must be a function.');
+  if (typeof verifyIdToken !== 'function') throw new TypeError('verifyIdToken must be a function.');
 
   return createServer(async (request, response) => {
-    response.setHeader('Access-Control-Allow-Origin', '*');
+    const origin = request.headers.origin;
+    response.setHeader('Vary', 'Origin');
+
+    if (origin && !allowedOrigins.has(origin)) {
+      sendJson(response, 403, { error: 'Origin is not allowed.' });
+      return;
+    }
+
+    if (origin) response.setHeader('Access-Control-Allow-Origin', origin);
     response.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
     if (request.method === 'OPTIONS') {
       response.statusCode = 204;
@@ -59,11 +73,9 @@ export function createApiServer({ saveSchedule }) {
       sendJson(response, 400, { error: 'Invalid request URL.' });
       return;
     }
+
     if (request.method === 'GET' && pathname === '/api/health') {
-      sendJson(response, 200, {
-        status: 'ok',
-        timestamp: new Date().toISOString(),
-      });
+      sendJson(response, 200, { status: 'ok', timestamp: new Date().toISOString() });
       return;
     }
 
@@ -79,6 +91,13 @@ export function createApiServer({ saveSchedule }) {
       return;
     }
 
+    const authorization = String(request.headers.authorization ?? '');
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+    if (!tokenMatch) {
+      sendJson(response, 401, { error: 'Authentication is required.' });
+      return;
+    }
+
     let payload;
     try {
       payload = await readJsonBody(request);
@@ -87,11 +106,20 @@ export function createApiServer({ saveSchedule }) {
       return;
     }
 
-    const userId = payload?.userId;
     const formData = payload?.formData;
-    if (typeof userId !== 'string' || !userId.trim() || userId.includes('/') ||
-        !formData || typeof formData !== 'object' || Array.isArray(formData)) {
-      sendJson(response, 400, { error: 'Missing or invalid userId or formData.' });
+    if (!formData || typeof formData !== 'object' || Array.isArray(formData)) {
+      sendJson(response, 400, { error: 'Missing or invalid formData.' });
+      return;
+    }
+
+    let identity;
+    try {
+      identity = await verifyIdToken(tokenMatch[1]);
+      if (!identity || typeof identity.uid !== 'string' || !identity.uid.trim() || identity.uid.includes('/')) {
+        throw new Error('Invalid verified identity.');
+      }
+    } catch {
+      sendJson(response, 401, { error: 'Authentication token is invalid or expired.' });
       return;
     }
 
@@ -109,7 +137,7 @@ export function createApiServer({ saveSchedule }) {
     }
 
     try {
-      const id = await saveSchedule(userId.trim(), formData, schedule);
+      const id = await saveSchedule(identity.uid, formData, schedule, tokenMatch[1]);
       sendJson(response, 200, { success: true, id, schedule });
     } catch (error) {
       console.error('Error saving irrigation schedule:', error);
