@@ -51,7 +51,7 @@ function PageShell({ type, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   return <div className="app-layout">
     <Sidebar isOpen={sidebarOpen} onToggle={() => setSidebarOpen(value => !value)} />
-    <main className="app-main" style={{ marginLeft: sidebarOpen ? '264px' : '0', transition: 'var(--transition)' }}>
+    <main className="app-main" style={{ marginLeft: sidebarOpen ? '292px' : '0', transition: 'var(--transition)' }}>
       <Header onMenuClick={() => setSidebarOpen(value => !value)} isMenuOpen={sidebarOpen} />
       <div className="page-content workspace-page">
         <header className="page-heading"><div><span className="eyebrow">{pageMeta[type].eyebrow}</span><h1>{pageMeta[type].title}</h1><p>{pageMeta[type].description}</p></div></header>
