@@ -7,6 +7,12 @@
 <h3 align="center">Plan water use with greater clarity.</h3>
 
 <p align="center">
+  <a href="https://jal-sanchaee-navachar-web.vercel.app/"><strong>🌐 Live Demo</strong></a>
+  ·
+  <a href="https://github.com/omjoshi-2307/Jal-Sanchaee-Navachar">Source Code</a>
+</p>
+
+<p align="center">
   A water-first irrigation planning workspace that helps users create baseline irrigation estimates from field details, review local weather context, and keep their schedules organized.
 </p>
 
