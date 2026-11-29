@@ -71,7 +71,7 @@ const FloatingChat = () => {
             }}
           >
             {/* Header */}
-            <div style={{ 
+            <div className="demo-chat-header" style={{ 
               padding: '24px 20px', 
               background: 'var(--primary)', 
               color: 'white', 
