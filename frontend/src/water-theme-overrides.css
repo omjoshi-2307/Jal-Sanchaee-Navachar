@@ -140,3 +140,38 @@ body::before{opacity:.13;background-image:radial-gradient(rgba(10,91,111,.2) .55
 @media(prefers-reduced-motion:reduce){
  .water-hero-art svg{animation:none!important}
 }
+
+
+/* Keep the footer in the page flow instead of letting it behave like a detached section. */
+.app-shell{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+}
+.app-shell > .app-layout{
+  flex:1 0 auto;
+  min-height:0;
+}
+.app-shell > .global-footer{
+  position:relative!important;
+  flex:0 0 auto;
+  margin-top:auto!important;
+  clear:both;
+}
+/* Preserve workspace search on tablet and mobile while keeping the header compact. */
+@media(max-width:900px){
+  .header-search-wrap{
+    display:block!important;
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .topbar-left{
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .topbar-search{
+    width:100%!important;
+    min-width:0!important;
+  }
+}
